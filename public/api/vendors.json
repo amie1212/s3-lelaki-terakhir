@@ -1,0 +1,181 @@
+[
+  {
+    "id": "2417175-kafe-faruq",
+    "name": "Kafe Mahallah Faruq",
+    "location": "Mahallah Faruq, Block B",
+    "openHours": "7:00 am - 10:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2417175-m1",
+        "name": "Nasi Lemak Ayam",
+        "description": "Coconut rice, crispy fried chicken, spicy sambal, boiled egg and peanuts",
+        "price": 7.5,
+        "category": "Rice",
+        "available": true,
+        "popular": true,
+        "special": true
+      },
+      {
+        "id": "2417175-m2",
+        "name": "Nasi Goreng Kampung",
+        "description": "Village-style fried rice with anchovies, water spinach and bird's eye chili",
+        "price": 7.0,
+        "category": "Rice",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2417175-m3",
+        "name": "Nasi Paprik Ayam",
+        "description": "Steamed white rice served with sweet, savoury and spicy chicken paprik",
+        "price": 8.0,
+        "category": "Rice",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2417175-m4",
+        "name": "Mee Goreng Mamak",
+        "description": "Yellow noodles stir-fried with tofu, vegetables, eggs and spicy mamak sauce",
+        "price": 6.0,
+        "category": "Noodles",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2417175-m5",
+        "name": "Bihun Sup Utara",
+        "description": "Rice vermicelli in fragrant herbal spiced beef broth with sambal merah",
+        "price": 6.5,
+        "category": "Noodles",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2417175-m6",
+        "name": "Kuey Teow Kerang",
+        "description": "Flat rice noodles wok-fried with fresh cockles, beansprouts and chives",
+        "price": 7.0,
+        "category": "Noodles",
+        "available": false,
+        "popular": false
+      },
+      {
+        "id": "2417175-m7",
+        "name": "Teh Tarik Kaw",
+        "description": "Authentic Malaysian pulled frothy milk tea",
+        "price": 2.5,
+        "category": "Drinks",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2417175-m8",
+        "name": "Kopi O Ais",
+        "description": "Local iced black coffee with rich roasted aroma",
+        "price": 2.2,
+        "category": "Drinks",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2417175-m9",
+        "name": "Roti Bakar Kaya Butter",
+        "description": "Toasted Hainanese bread with fragrant pandan kaya and butter slabs",
+        "price": 3.0,
+        "category": "Snacks",
+        "available": true,
+        "popular": false
+      }
+    ],
+    "prepMinutes": 8,
+    "queueOpen": 3
+  },
+  {
+    "id": "2414517-my-restaurant",
+    "name": "Rahmat Restaurant",
+    "location": "Mahallah Nusaibah, Ground Floor",
+    "openHours": "7:00 am - 10:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2414517-my-1",
+        "name": "Nasi Lemak Ayam Kampung",
+        "description": "Fried chicken with rich rice and served with soup",
+        "price": 7.5,
+        "category": "Rice",
+        "available": true
+      },
+      {
+        "id": "2414517-my-2",
+        "name": "Mee Hailam",
+        "description": "Yellow noodles served with thick broth",
+        "price": 6,
+        "category": "Noodles",
+        "available": true
+      },
+      {
+        "id": "2414517-my-3",
+        "name": "Sirap Bandung Soda",
+        "description": "Rose syrup with milk",
+        "price": 2.5,
+        "category": "Drinks",
+        "available": false
+      },
+      {
+        "id": "2414517-my-4",
+        "name": "Lai Chi Kang",
+        "description": "Refreshing Drink",
+        "price": 4,
+        "category": "Drinks",
+        "available": true
+      }
+    ],
+    "prepMinutes": 6,
+    "queueOpen": 1
+  },
+  {
+    "id": "2414517-kafe-aminah",
+    "name": "Kafe Mahallah Aminah",
+    "location": "Mahallah Aminah, Ground Floor",
+    "openHours": "8:00 am - 9:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2414517-ami-1",
+        "name": "Nasi Ayam Penyet",
+        "description": "Smashed fried chicken with sambal and rice",
+        "price": 7,
+        "category": "Rice",
+        "available": true
+      },
+      {
+        "id": "2414517-ami-2",
+        "name": "Air Bandung",
+        "description": "Rose syrup with milk",
+        "price": 3,
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2414517-ami-3",
+        "name": "Kopi Aminah",
+        "description": "Rich coffee with milk",
+        "price": 3,
+        "category": "Drinks",
+        "available": true
+      },
+      {
+        "id": "2414517-ami-4",
+        "name": "Nasi Kerabu",
+        "description": "Purple rice with vegetables and beef",
+        "price": 8,
+        "category": "Rice",
+        "available": true
+      }
+    ],
+    "prepMinutes": 5,
+    "queueOpen": 0
+  }
+]
