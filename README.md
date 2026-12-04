@@ -85,14 +85,36 @@ npm run dev
 ```
 
 `.env.local` holds the Firebase web config and is git-ignored — never commit it.
-Publish the rules after changing them:
 
-```bash
-firebase deploy --only firestore:rules
-```
+## Group Firebase project (`s3-lelaki-terakhir`)
 
-Demo data: open `/seed` as an admin (dev builds only) to copy
-`public/api/vendors.json` into Firestore.
+`.env.local` already points at the group project. If you are setting it up from
+scratch, in the Firebase console for `s3-lelaki-terakhir`:
+
+1. **Authentication → Sign-in method**: enable **Email/Password** (add **Google**
+   if you want the Google button), and keep `localhost` in **Authorized domains**.
+2. **Firestore Database → Create database**: production mode, region
+   `asia-southeast1` (Singapore) is closest.
+3. Publish the rules:
+
+   ```bash
+   firebase deploy --only firestore:rules
+   ```
+
+   or paste `firestore.rules` into Firestore → Rules → Publish.
+4. **Storage**: not needed for this milestone.
+
+First run:
+
+1. Register your account in the app, then in Firestore open `users/{your-uid}`
+   and set `role` to `"admin"` — that is the one manual step (Spark plan has no
+   functions to bootstrap an admin).
+2. Sign in, open `/seed` (dev builds only) to load the shops from
+   `public/api/vendors.json`.
+3. Each member must **own their shop**: in Firestore set that shop's `ownerUid`
+   to the member's uid and keep `approved: true`. The seeded shops start with
+   `ownerUid: null`, so without this step the member's `/dashboard` shows
+   “You do not own a shop yet”.
 
 ## Contributing (group workflow)
 
