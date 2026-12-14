@@ -11,8 +11,8 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
     }
 
-    // Queue estimator (feature of 2417175). The values are public on the shop
-    // document, but only a whole number inside a sensible range is accepted.
+    // 2417175: queue estimator — the shop's vendor (or an admin) writes these
+    // fields; values must be whole numbers inside a sensible range.
     function queueFieldsValid() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return (!changed.hasAny(['prepMinutes'])
@@ -44,7 +44,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
 
       match /menu/{itemId} {
-        allow read: if true;
+        // Menus are readable for approved shops only (plus the shop's owner
+        // and admins). No public "allow read: if true" anywhere in the rules.
+        allow read: if get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
+          || isAdmin()
+          || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
         allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
       }
     }

@@ -1,4 +1,4 @@
-// Feature: Queue estimator
+// Feature: queue estimator · 2417175
 // Owner: 2417175
 import { queueShortLabel } from './queue.js'
 import { useQueueEstimate } from './useQueueEstimate.js'

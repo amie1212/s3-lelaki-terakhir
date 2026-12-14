@@ -116,6 +116,21 @@ First run:
    `ownerUid: null`, so without this step the member's `/dashboard` shows
    “You do not own a shop yet”.
 
+## Deploying the live URL
+
+`firebase.json` is set up for Firestore rules plus Hosting (`dist`, with an SPA
+rewrite so `/vendor/:id` works on refresh).
+
+```bash
+firebase login
+npm run build
+firebase deploy --only hosting,firestore:rules
+```
+
+The live URL is `https://s3-lelaki-terakhir.web.app`. If Hosting has never been
+set up in this project, open Firebase console → **Hosting → Get started** once
+first.
+
 ## Contributing (group workflow)
 
 1. `git pull origin main`, then branch: `git checkout -b shop-<matric>` or

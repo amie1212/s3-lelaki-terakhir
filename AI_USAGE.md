@@ -98,7 +98,7 @@ One thing the AI got wrong and how I fixed it: The first credit line in
 the shops to be credited properly; I added the classmate's name and repository
 link myself.
 
-## Week 8 — group project setup and my feature
+## Week 8 — 2417175: group project setup and my feature
 
 Tool(s): DeepSeek Harness (AI coding agent)
 
@@ -120,3 +120,23 @@ committed `<<<<<<< HEAD` markers as if they were code and started building on a
 repo that could not compile. I made it resolve all six conflicted files first
 and prove it with `npm run lint` and `npm run build` before adding anything. It
 also overstepped scope with the PWA work, which I deleted.
+
+## Week 10 — 2417175: v1.0 status fixes
+
+Tool(s): DeepSeek Harness (AI coding agent)
+
+What I asked for (2417175): Read the group status guide and make the 13 December
+checks pass — real security rules, Firebase config files, my matric in the
+feature headers, rule comments, AI log and commit messages — and prepare the
+v1.0 tag.
+
+What I kept, changed or rejected, and why: Removed the menu
+`allow read: if true` and replaced it with an approved-shop check, keeping the
+shop page readable without signing in. Added `.firebaserc` + `firebase.json`
+(Firestore rules and Hosting with an SPA rewrite) so `firebase deploy` works from
+the repo. Kept the queue feature otherwise unchanged, apart from the header
+comment that now carries my matric.
+
+One thing the AI got wrong and how I fixed it: It had left the menu
+subcollection readable by anyone; the status guide flagged it, so I replaced it
+with `approved == true` and explained why in a comment.
