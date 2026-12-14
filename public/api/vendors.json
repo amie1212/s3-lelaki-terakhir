@@ -177,5 +177,86 @@
     ],
     "prepMinutes": 5,
     "queueOpen": 0
-  }
+  },
+  {
+        "id": "2417045-hot-bird",
+        "name": "Hot Bird",
+        "location": "The Exchange TRX",
+        "openHours": "10:00 am - 10:00 pm",
+        "isOpen": true,
+        "menu": [
+            {
+                "id": "2417045-m1",
+                "name": "Jumbo Tenders Set",
+                "description": "Large chicken tenders served with selected side meal, fries, and sauce",
+                "price": 35.90,
+                "category": "Tenders",
+                "available": true
+            },
+            {
+                "id": "2417045-m2",
+                "name": "Hot Bird Fried Chicken",
+                "description": "Three pieces of crispy fried chicken with a special sauce",
+                "price": 33.90,
+                "category": "Chickens",
+                "available": true
+            },
+            {
+                "id": "2417045-m3",
+                "name": "Hot Bird Burger Meal",
+                "description": "A delicious burger with a special sauce, served with fries",
+                "price": 23.90,
+                "category": "Burgers",
+                "available": true
+            },
+            {
+                "id": "2417045-m4",
+                "name": "Large Cajun Fries",
+                "description": "Large portion of Cajun-style fries with special peppers",
+                "price": 10,
+                "category": "Sides",
+                "available": true
+            },
+            {
+                "id": "2417045-m5",
+                "name": "Mac & Cheese",
+                "description": "Small portion of creamy macaroni and cheese",
+                "price": 12.90,
+                "category": "Sides",
+                "available": true
+            },
+            {
+                "id": "2417045-m6",
+                "name": "Double Chocolate Milkshake",
+                "description": "A rich and creamy milkshake with double chocolate flavor",
+                "price": 15,
+                "category": "Drinks",
+                "available": true
+            },
+            {
+                "id": "2417045-m7",
+                "name": "Creamy Strawberry Milkshake",
+                "description": "A rich and creamy milkshake with strawberry flavor",
+                "price": 15,
+                "category": "Drinks",
+                "available": false
+            },
+            {
+                "id": "2417045-m8",
+                "name": "Iced Lemon Tea",
+                "description": "Refreshing iced lemon tea",
+                "price": 8.90,
+                "category": "Drinks",
+                "available": true
+            },
+            {
+                "id": "2417045-m9",
+                "name": "Iced Milo",
+                "description": "Chilled chocolate malt drink",
+                "price": 8.90,
+                "category": "Drinks",
+                "available": true
+            }
+        ]
+    }
 ]
