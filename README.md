@@ -147,8 +147,3 @@ first.
    feature name and your matric.
 4. Commit as yourself with your matric: `[2417175] Queue: add estimator`.
 5. Push and open a pull request; a groupmate reviews and merges.
-
-## Credits — shops copied from classmates
-
-- **Rahmat Restaurant** and **Kafe Mahallah Aminah** — copied from classmate
-  2414517
