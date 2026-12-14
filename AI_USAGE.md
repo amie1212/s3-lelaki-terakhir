@@ -84,13 +84,13 @@ Tool(s): Antigravity (Gemini 3.8 Flash)
 
 What I asked for: Explain how to collaborate with classmates on the repo, check
 the M1 report template for the rules on sharing shops, remove the example
-classmate vendors, and add classmate 2414517's shops to my vendor list.
+classmate vendors, and add two classmate shops to my vendor list.
 
 What I kept, changed or rejected, and why: Kept the explanation that M1 is
 individual, so only vendor data is shared and not code; my shop stays first in
 `vendors.json` and copied shops are credited in `README.md`. Kept the removal of
 the example vendors (2415666, 2410233), the new `CONTRIBUTING.md`, the Credits
-section in `README.md`, and the two shops from 2414517 appended after my shop in
+section in `README.md`, and the two copied shops appended after my shop in
 `public/api/vendors.json`.
 
 One thing the AI got wrong and how I fixed it: The first credit line in
