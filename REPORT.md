@@ -209,7 +209,9 @@ dashboard closed — but that needs the Blaze plan, so it is out of scope here.
   `firestore.rules`, `public/api/vendors.json`, `README.md`.
 - Branch: `feature-2417175-queue`; commits start with my matric, e.g.
   `[2417175] v1.0: owner-only queue rules…`.
-- My pull requests: _link the merged PR(s) and the one PR I reviewed._
+- Merged pull request: https://github.com/amie1212/s3-lelaki-terakhir/pull/1
+  (branch `feature-2417175-queue`, commit `[2417175] docs: add v1.0 demo checklist`).
+- Pull requests I reviewed: _link one groupmate's PR when it is opened._
 
 ## 8. Setup lead only: setup, deploys and PWA
 
