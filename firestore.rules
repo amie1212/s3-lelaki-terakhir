@@ -45,7 +45,7 @@ service cloud.firestore {
 
       match /menu/{itemId} {
         // Menus are readable for approved shops only (plus the shop's owner
-        // and admins). No public "allow read: if true" anywhere in the rules.
+        // and admins); unapproved menus stay private.
         allow read: if get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
           || isAdmin()
           || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
