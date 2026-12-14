@@ -6,13 +6,19 @@ Cloud Firestore.
 
 ## Group members
 
+Section 3 · Group 07 · **s3-lelaki-terakhir**
+
 | Matric | Role | Shop | Feature | Folder |
 | --- | --- | --- | --- | --- |
+| 2412833 | Member | _to add_ | _to add_ | _to add_ |
+| 2416229 | Member | _to add_ | _to add_ | _to add_ |
+| 2417045 | Member | _to add_ | _to add_ | _to add_ |
 | 2417175 | Setup lead | Kafe Mahallah Faruq | 3 · Queue estimator | `src/features/queue/` |
+| 2418497 | Member | _to add_ | _to add_ | _to add_ |
 
-Setup lead also builds one feature. Groupmates: add one row per member with
-your matric and role (`Member`), then add your shop to
-`public/api/vendors.json` and your feature to `src/features/<name>/`.
+Setup lead also builds one feature. Groupmates: replace your row's `_to add_`
+cells, add your shop to `public/api/vendors.json` and your feature to
+`src/features/<name>/`.
 
 ## What is built (up to the Firebase milestone)
 
