@@ -4,11 +4,11 @@ BICS 3301 · Individual · 2–3 pages
 
 | Matric No. | Section | Group name | Role | Feature (folder) |
 | --- | --- | --- | --- | --- |
-| 2417175 | 3 | _fill in_ | Member | 3 · Queue estimator (`src/features/queue/`) |
+| 2417175 | 3 | _fill in_ | Setup lead | 3 · Queue estimator (`src/features/queue/`) |
 
 | Group repository URL (tags v1.0, v1.1) | Live URL |
 | --- | --- |
-| _fill in after the group repo is created_ | _fill in after `firebase deploy`_ |
+| https://github.com/amie1212/s3-lelaki-terakhir | _fill in after `firebase deploy` (`s3-lelaki-terakhir.web.app`)_ |
 
 ## 1. My shop
 
@@ -203,8 +203,24 @@ dashboard closed — but that needs the Blaze plan, so it is out of scope here.
 
 - Feature folder: `src/features/queue/` — `queue.js`, `useQueueEstimate.js`,
   `QueueBadge.jsx`, `QueuePanel.jsx`, `QueueSettings.jsx`; every file starts
-  with `// Feature: Queue estimator` and `// Owner: 2417175`.
+  with `// Feature: queue estimator · 2417175` and `// Owner: 2417175`.
 - Integration: `src/components/VendorCard.jsx`, `src/pages/VendorPage.jsx`,
   `src/pages/DashboardPage.jsx`, `src/services/vendors.js`,
   `firestore.rules`, `public/api/vendors.json`, `README.md`.
+- Branch: `feature-2417175-queue`; commits start with my matric, e.g.
+  `[2417175] v1.0: owner-only queue rules…`.
 - My pull requests: _link the merged PR(s) and the one PR I reviewed._
+
+## 8. Setup lead only: setup, deploys and PWA
+
+- Group repo `amie1212/s3-lelaki-terakhir` and Firebase project
+  `s3-lelaki-terakhir` (Spark plan) were set up this week.
+- `.firebaserc` and `firebase.json` are on `main`, with `firestore.rules`
+  (no public `if true` reads) and Hosting with an SPA rewrite.
+- `firestore.rules` was tightened: menus are readable for approved shops only;
+  the queue fields can only be written by the shop's vendor (or an admin).
+- Tag `v1.0` pushed to GitHub; branch `feature-2417175-queue` pushed for review.
+- PWA (manifest, service worker, `v1.1`) is the Weeks 11–12 work and is **not
+  built yet** — that section stays for the next milestone.
+- Pending before the live URL works: enable Firestore + Auth in the console,
+  add the lecturer as Viewer, deploy Hosting, seed, and assign shop owners.
