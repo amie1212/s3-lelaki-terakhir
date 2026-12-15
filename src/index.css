@@ -185,3 +185,27 @@ a.card:hover { border-color: var(--green-light); }
 .queue-ok { color: var(--green); font-size: 0.9rem; margin: 0.25rem 0 0; }
 .queue-list { margin-top: 0.5rem; }
 .queue-list .cart-line { grid-template-columns: 1fr auto auto; }
+
+/* Feature: favourites (2416229) */
+.menu-card-head { margin-bottom: 0.25rem; }
+.menu-card-head .tag { margin-bottom: 0; }
+.fav-btn {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid #c5cbd3;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fav-btn:hover { border-color: #b3261e; color: #b3261e; }
+.fav-btn.saved {
+  background: #fdecea;
+  border-color: #f3b5b0;
+  color: #b3261e;
+}
+.fav-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.fav-card { display: flex; flex-direction: column; }
+.fav-card .btn { margin-top: auto; }
