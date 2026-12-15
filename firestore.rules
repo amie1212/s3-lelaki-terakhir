@@ -30,6 +30,16 @@ service cloud.firestore {
       allow create: if isUser(uid) && request.resource.data.role == 'student';
       allow update: if isAdmin() || (isUser(uid) && request.resource.data.role == resource.data.role);
       allow delete: if isAdmin();
+
+      // 2416229: favourites — only that user can read and manage their own saved items
+      match /favourites/{itemId} {
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid)
+          && request.resource.data.name is string
+          && request.resource.data.vendorId is string
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0;
+      }
     }
 
     match /vendors/{vendorId} {
