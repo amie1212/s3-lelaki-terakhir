@@ -245,5 +245,95 @@
         "available": true
       }
     ]
+  }, 
+  {
+    "id": "2412833-mcdonalds",
+    "name": "McDonald's",
+    "location": "Taman Melati, 53100 Kuala Lumpur",
+    "openHours": "7:00 am - 11:00 pm",
+    "isOpen": true,
+    "menu": [
+      {
+        "id": "2412833-m1",
+        "name": "Big Mac",
+        "description": "Two beef patties, special sauce, lettuce, cheese, pickles and onions on a sesame bun",
+        "price": 13.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m2",
+        "name": "McSpicy",
+        "description": "Crispy spicy chicken thigh with lettuce and mayo",
+        "price": 13.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m3",
+        "name": "Filet-O-Fish",
+        "description": "Fish fillet with tartar sauce and cheese",
+        "price": 11.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m4",
+        "name": "Ayam Goreng McD (2 pcs)",
+        "description": "Two pieces of crispy fried chicken",
+        "price": 11.50,
+        "category": "Chicken",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m5",
+        "name": "Chicken McNuggets (6 pcs)",
+        "description": "Six golden chicken nuggets with dipping sauce",
+        "price": 10.50,
+        "category": "Chicken",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m6",
+        "name": "Large Fries",
+        "description": "Golden crispy fries, lightly salted",
+        "price": 7.50,
+        "category": "Sides",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m7",
+        "name": "Oreo McFlurry",
+        "description": "Soft serve ice cream with Oreo cookie pieces",
+        "price": 8.50,
+        "category": "Desserts",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m8",
+        "name": "Iced Milo",
+        "description": "Cold chocolate malt drink",
+        "price": 5.50,
+        "category": "Drinks",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m9",
+        "name": "Coca-Cola",
+        "description": "Chilled carbonated drink",
+        "price": 4.50,
+        "category": "Drinks",
+        "available": false,
+        "popular": false
+      }
+    ]
   }
 ]
