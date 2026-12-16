@@ -95,5 +95,30 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.studentUid == request.auth.uid
         && resource.data.status == 'Received';
     }
+  
+      // ── Feature: Promotions · owner 2412833 ──
+    match /promos/{promoId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.vendorId is string
+        && vendorOwner(request.resource.data.vendorId) == request.auth.uid
+        && request.resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data.vendorName is string
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 3
+        && request.resource.data.code.size() <= 20
+        && request.resource.data.discountPercent is int
+        && request.resource.data.discountPercent >= 1
+        && request.resource.data.discountPercent <= 50
+        && request.resource.data.active is bool;
+      allow update: if signedIn()
+        && resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data.vendorId == resource.data.vendorId
+        && request.resource.data.vendorOwnerUid == resource.data.vendorOwnerUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+        && request.resource.data.active is bool;
+      allow delete: if signedIn()
+        && (resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
+    }
   }
 }
