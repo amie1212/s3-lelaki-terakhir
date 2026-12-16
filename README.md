@@ -14,7 +14,7 @@ Section 3 · Group 07 · **s3-lelaki-terakhir**
 | 2416229 | Member | Woodfire | 9 · Favourites | `src/features/favourites/` |
 | 2417045 | Member | Hot Bird | 7 · Ratings and reviews | `src/features/ratings/` |
 | 2417175 | Setup lead | Kafe Mahallah Faruq | 3 · Queue estimator | `src/features/queue/` |
-| 2418497 | Member | _to add_ | _to add_ | _to add_ |
+| 2418497 | Member | Nasi Ayam Gepuk T20 | _to add_ | _to add_ |
 
 Setup lead also builds one feature. Groupmates: replace your row's `_to add_`
 cells, add your shop to `public/api/vendors.json` and your feature to
