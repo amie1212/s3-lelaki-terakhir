@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
+import { ArrowRightIcon, ClockIcon, SparklesIcon } from './Icons.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -31,44 +32,30 @@ function SpecialBanner({ specials }) {
   if (!specials || specials.length === 0) return null
 
   return (
-    <div style={{ display: 'grid', gap: '1rem', marginBottom: '1.5rem' }}>
+    <div className="specials-grid">
       {specials.map((special) => (
-        <Link
-          key={special.id}
-          to={`/vendor/${special.vendorId}`}
-          className="card"
-          style={{
-            borderLeft: '4px solid var(--green)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '0.75rem',
-            textDecoration: 'none',
-            color: 'inherit',
-          }}
-        >
+        <Link key={special.id} to={`/vendor/${special.vendorId}`} className="card special-card">
           <div>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <span className="tag">Daily Special</span>
-              <span className="muted" style={{ fontSize: '0.85rem' }}>
-                {special.vendorName}
+            <div className="special-eyebrow">
+              <span className="tag tag-amber">
+                <SparklesIcon size={13} />
+                Daily Special
               </span>
+              <span className="special-vendor">{special.vendorName}</span>
             </div>
-            <h3 style={{ margin: '0.35rem 0' }}>{special.name}</h3>
-            <p className="muted" style={{ margin: 0 }}>
-              {special.description}
-            </p>
+            <h3 className="special-title">{special.name}</h3>
+            {special.description && <p className="special-desc">{special.description}</p>}
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <p className="price" style={{ margin: 0, color: 'var(--green)' }}>
-              RM {Number(special.price).toFixed(2)}
-            </p>
-            <p className="muted" style={{ margin: '0.2rem 0', fontWeight: 600 }}>
-              Ends in: {formatLeft(endTime(special), now)}
-            </p>
-            <span style={{ fontSize: '0.85rem', color: 'var(--green)', fontWeight: 600 }}>
-              Order now →
+
+          <div className="special-right">
+            <p className="special-price">RM {Number(special.price).toFixed(2)}</p>
+            <span className="special-countdown">
+              <ClockIcon size={13} />
+              Ends in {formatLeft(endTime(special), now)}
+            </span>
+            <span className="special-cta">
+              Order now
+              <ArrowRightIcon size={14} />
             </span>
           </div>
         </Link>

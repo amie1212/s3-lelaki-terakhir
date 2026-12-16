@@ -1,6 +1,7 @@
 // Feature: Promotions
 // Owner: 2412833
 import { useState } from 'react'
+import { TagIcon, TrashIcon } from '../../components/Icons.jsx'
 import { usePromos } from './usePromos.js'
 import { createPromo, deletePromo, setPromoActive } from './promos.js'
 
@@ -61,7 +62,13 @@ function PromoManager({ vendor, ownerUid }) {
 
   return (
     <section>
-      <h3 className="section-title">Promotions</h3>
+      <div className="section-header">
+        <h3 className="section-title">Promotions</h3>
+        <span className="section-count">
+          {promos.length} {promos.length === 1 ? 'code' : 'codes'}
+        </span>
+      </div>
+
       <div className="dash-grid">
         <div className="card">
           {loading && <p className="muted">Loading promos…</p>}
@@ -74,22 +81,28 @@ function PromoManager({ vendor, ownerUid }) {
               {promos.map((promo) => (
                 <li key={promo.id} className="cart-line">
                   <div>
-                    <p className="cart-name">{promo.code}</p>
-                    <p className="muted">{promo.discountPercent}% off</p>
+                    <span className="promo-code-chip">
+                      <TagIcon size={13} />
+                      {promo.code}
+                    </span>
+                    <p className="muted tabular mt-sm">{promo.discountPercent}% off</p>
                   </div>
-                  <label>
+                  <label className="toggle-switch">
                     <input
                       type="checkbox"
+                      className="toggle-input"
                       checked={Boolean(promo.active)}
                       onChange={(e) => handleToggleActive(promo.id, e.target.checked)}
-                    />{' '}
-                    Active
+                    />
+                    <span className="toggle-track" aria-hidden="true" />
+                    <span>Active</span>
                   </label>
                   <button
                     type="button"
                     className="link danger"
                     onClick={() => handleDelete(promo.id)}
                   >
+                    <TrashIcon size={14} />
                     Delete
                   </button>
                 </li>

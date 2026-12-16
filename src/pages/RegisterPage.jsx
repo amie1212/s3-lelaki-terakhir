@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../authErrors.js'
+import { BrandMark } from '../components/Icons.jsx'
 
 function RegisterPage() {
   const { register } = useAuth()
@@ -36,7 +37,13 @@ function RegisterPage() {
   return (
     <section className="auth-page">
       <form className="card form" onSubmit={handleSubmit}>
-        <h2>Create an account</h2>
+        <div className="auth-header">
+          <BrandMark size={34} />
+          <div>
+            <h2>Create an account</h2>
+            <p className="muted">Join CampusEats to pre-order from campus shops.</p>
+          </div>
+        </div>
 
         <label htmlFor="name">Name</label>
         <input
@@ -54,6 +61,7 @@ function RegisterPage() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@iium.edu.my"
           required
         />
 
@@ -63,6 +71,7 @@ function RegisterPage() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          placeholder="Create a password"
           required
         />
 
@@ -76,7 +85,7 @@ function RegisterPage() {
           {busy ? 'Creating…' : 'Register'}
         </button>
 
-        <p className="muted">
+        <p className="auth-footer">
           Already registered?{' '}
           <Link to="/login" state={location.state}>
             Log in

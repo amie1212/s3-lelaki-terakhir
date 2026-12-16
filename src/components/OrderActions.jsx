@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { changePickupTime, cancelOrder } from '../services/orders.js'
+import { TrashIcon } from './Icons.jsx'
 
 // Update and Delete for one order.
 // OrdersPage shows it only while status is 'Received'.
@@ -48,6 +49,7 @@ function OrderActions({ order }) {
         Save time
       </button>
       <button type="button" className="link danger" onClick={handleCancel}>
+        <TrashIcon size={14} />
         Cancel order
       </button>
       {error && (

@@ -3,7 +3,10 @@ function Footer() {
 
   return (
     <footer className="footer">
-      <p>&copy; {currentYear} CampusEats &middot; BICS 3301, IIUM</p>
+      <div className="footer-inner">
+        <p>&copy; {currentYear} CampusEats &middot; BICS 3301, IIUM</p>
+        <p>Order ahead, skip the queue</p>
+      </div>
     </footer>
   )
 }

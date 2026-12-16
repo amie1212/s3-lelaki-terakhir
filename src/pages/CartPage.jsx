@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { placeOrders } from '../services/orders.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
+import { BagIcon } from '../components/Icons.jsx'
 import PromoInput from '../features/promos/PromoInput.jsx'
 import { calculateDiscount } from '../features/promos/promos.js'
 import { usePromos } from '../features/promos/usePromos.js'
@@ -19,20 +20,13 @@ function CartPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="card">
-        <h2>Your Cart</h2>
-        <p className="muted">Your cart is empty. Pick something from a menu first.</p>
-        <Link
-          to="/"
-          className="btn"
-          style={{
-            display: 'inline-block',
-            width: 'auto',
-            marginTop: '1rem',
-            textDecoration: 'none',
-            textAlign: 'center',
-          }}
-        >
+      <div className="card empty-state">
+        <div className="empty-state-icon">
+          <BagIcon size={22} />
+        </div>
+        <h2>Your cart is empty</h2>
+        <p className="muted">Pick something from a campus menu first to start your order.</p>
+        <Link to="/" className="btn btn-small">
           Browse vendors
         </Link>
       </div>
@@ -69,46 +63,64 @@ function CartPage() {
   }
 
   return (
-    <div className="cart-layout">
-      <div>
-        <div className="card">
-          <h2>Your Cart</h2>
-          <ul className="cart-list">
-            {cart.map((line) => (
-              <CartItem
-                key={line.item.id}
-                line={line}
-                onChangeQty={changeQty}
-                onRemove={removeFromCart}
-              />
-            ))}
-          </ul>
-          {discount > 0 && (
-            <p className="muted" style={{ textAlign: 'right', marginTop: '0.75rem' }}>
-              Subtotal: RM {total.toFixed(2)} · Promo ({activePromo.code}): -RM{' '}
-              {discount.toFixed(2)}
-            </p>
-          )}
-          <p className="cart-total">Total: RM {finalTotal.toFixed(2)}</p>
+    <section>
+      <div className="section-header">
+        <h2 className="section-title">Your Cart</h2>
+        <span className="section-count">
+          {cart.length} {cart.length === 1 ? 'item' : 'items'}
+        </span>
+      </div>
+
+      <div className="cart-layout">
+        <div className="stack-md">
+          <div className="card">
+            <ul className="cart-list">
+              {cart.map((line) => (
+                <CartItem
+                  key={line.item.id}
+                  line={line}
+                  onChangeQty={changeQty}
+                  onRemove={removeFromCart}
+                />
+              ))}
+            </ul>
+
+            <div className="cart-summary">
+              <div className="summary-row">
+                <span>Subtotal</span>
+                <span>RM {total.toFixed(2)}</span>
+              </div>
+              {discount > 0 && (
+                <div className="summary-row discount">
+                  <span>Promo ({activePromo.code})</span>
+                  <span>-RM {discount.toFixed(2)}</span>
+                </div>
+              )}
+              <div className="cart-total">
+                <span>Total</span>
+                <span>RM {finalTotal.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          <PromoInput
+            availablePromos={availablePromos}
+            loadError={promosError}
+            appliedPromo={activePromo}
+            onApply={setAppliedPromo}
+          />
         </div>
 
-        <PromoInput
-          availablePromos={availablePromos}
-          loadError={promosError}
-          appliedPromo={activePromo}
-          onApply={setAppliedPromo}
-        />
+        <div className="checkout-col">
+          {error && (
+            <p className="field-error mb-md" role="alert">
+              {error}
+            </p>
+          )}
+          <CheckoutForm defaultName={user?.displayName ?? ''} onPlaceOrder={handlePlaceOrder} />
+        </div>
       </div>
-
-      <div>
-        {error && (
-          <p className="field-error" role="alert">
-            {error}
-          </p>
-        )}
-        <CheckoutForm defaultName={user?.displayName ?? ''} onPlaceOrder={handlePlaceOrder} />
-      </div>
-    </div>
+    </section>
   )
 }
 

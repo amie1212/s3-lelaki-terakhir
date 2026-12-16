@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
+import { Loading } from '../../components/Status.jsx'
+import { CheckIcon } from '../../components/Icons.jsx'
 import { usePromos } from './usePromos.js'
 import PromoList from './PromoList.jsx'
 
@@ -18,8 +20,11 @@ function PromosPage() {
 
   return (
     <section>
-      <div className="row">
-        <h2 className="section-title">Promotions</h2>
+      <div className="section-header">
+        <div>
+          <h2 className="section-title">Promotions</h2>
+          <p className="muted">Tap any code to copy it for checkout.</p>
+        </div>
         {role === 'vendor' && (
           <Link to="/dashboard" className="btn btn-small">
             Manage my promos
@@ -28,10 +33,10 @@ function PromosPage() {
       </div>
 
       {selected && (
-        <div className="card" style={{ marginBottom: '1rem' }}>
+        <div className="promo-banner" role="status">
           <p className="cart-name">
-            Code <strong>{selected.code}</strong> ({selected.discountPercent}% off) ready for{' '}
-            {selected.vendorName}!
+            <CheckIcon size={15} /> Code <strong>{selected.code}</strong> ({selected.discountPercent}
+            % off) copied for {selected.vendorName}!
           </p>
           <p className="muted">
             Paste it at checkout or{' '}
@@ -40,14 +45,10 @@ function PromosPage() {
         </div>
       )}
 
-      {loading && <p className="muted">Loading promos…</p>}
+      {loading && <Loading />}
       {error && <p className="field-error">{error}</p>}
       {!loading && !error && (
-        <PromoList
-          promos={promos}
-          onSelect={handleSelect}
-          selectedCode={selected?.code}
-        />
+        <PromoList promos={promos} onSelect={handleSelect} selectedCode={selected?.code} />
       )}
     </section>
   )

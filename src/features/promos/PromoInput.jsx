@@ -1,6 +1,7 @@
 // Feature: Promotions
 // Owner: 2412833
 import { useState } from 'react'
+import { TagIcon } from '../../components/Icons.jsx'
 import PromoList from './PromoList.jsx'
 
 function PromoInput({ availablePromos = [], loadError = null, appliedPromo, onApply }) {
@@ -26,25 +27,31 @@ function PromoInput({ availablePromos = [], loadError = null, appliedPromo, onAp
   }
 
   return (
-    <div className="card" style={{ marginTop: '1rem' }}>
+    <div className="card">
       <h3>Promo code</h3>
 
       {appliedPromo ? (
-        <div className="row">
-          <p className="cart-name">
-            Applied <span className="tag">{appliedPromo.code}</span> ({appliedPromo.discountPercent}
-            % off {appliedPromo.vendorName})
-          </p>
+        <div className="row mt-sm">
+          <div className="row">
+            <span className="promo-code-chip">
+              <TagIcon size={13} />
+              {appliedPromo.code}
+            </span>
+            <p className="cart-name tabular">
+              {appliedPromo.discountPercent}% off {appliedPromo.vendorName}
+            </p>
+          </div>
           <button type="button" className="link danger" onClick={() => onApply(null)}>
             Remove
           </button>
         </div>
       ) : (
-        <form className="order-actions" onSubmit={handleApplyCode}>
+        <form className="promo-form" onSubmit={handleApplyCode}>
           <input
             value={inputCode}
             onChange={(e) => setInputCode(e.target.value)}
             placeholder="Enter promo code (e.g. MCD10)"
+            aria-label="Promo code"
           />
           <button type="submit" className="btn btn-small">
             Apply
@@ -59,7 +66,7 @@ function PromoInput({ availablePromos = [], loadError = null, appliedPromo, onAp
       )}
 
       {availablePromos.length > 0 && (
-        <div style={{ marginTop: '0.75rem' }}>
+        <div className="mt-md stack-sm">
           <p className="muted">Available for your cart:</p>
           <PromoList
             promos={availablePromos}
