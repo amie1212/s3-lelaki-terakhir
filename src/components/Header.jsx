@@ -28,6 +28,7 @@ function Header() {
           My Orders
         </NavLink>
         {user && <NavLink to="/favourites">Favourites</NavLink>}
+        {user && <NavLink to="/promos">Promos</NavLink>}
         <NavLink to="/cart" className="cart">
           Cart <span className="badge">{count}</span>
         </NavLink>

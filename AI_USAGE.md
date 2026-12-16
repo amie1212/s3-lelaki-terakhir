@@ -178,3 +178,13 @@ One thing the AI got wrong and how I fixed it: My first reorder fix only checked
 the vendor list and still used the saved favourite's price and `available`
 field. A review found that it could add a sold-out, deleted or repriced item, so
 I changed it to fetch the live menu document first and use that data.
+
+## Week 11 — 2412833: Shop Data and Promotions Feature
+
+**Tool(s):** Antigravity (Gemini)
+
+**What I asked for (2412833):** I asked for step-by-step guidance on adding my McDonald's shop data, developing Feature 10 (Promotions), applying discounts during checkout, and setting up Firestore security rules for promotions.
+
+**What I kept, changed or rejected, and why:** I kept all promotion-related files inside `src/features/promos/` to keep the code organised. I used the `usePromos` hook to retrieve real-time promotion data, `PromoList` to display promotions, `PromoManager` for vendors to manage promotions, and `PromosPage` and `PromoInput` for students to view and apply promotions. I created each file and made each commit myself in small steps to better understand the code.
+
+**One thing the AI got wrong and how I fixed it:** When creating the `.env.local` file using PowerShell, the file was saved with an extra hidden character (UTF-8 BOM) before the Firebase API key. This caused an `auth/invalid-api-key` error when starting the app. I fixed it by saving the file as UTF-8 without BOM and restarting the development server using `npm run dev`.

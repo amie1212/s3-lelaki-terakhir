@@ -10,11 +10,12 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
+import { calculateDiscount } from '../features/promos/promos.js'
 
 export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
 // One order per vendor in the cart, all in a single batch.
-export async function placeOrders(user, cart, details) {
+export async function placeOrders(user, cart, details, promo = null) {
   if (cart.some((line) => !line.item.vendorId)) {
     throw new Error('Your cart has items from an older version. Remove them and add them again.')
   }
@@ -27,26 +28,32 @@ export async function placeOrders(user, cart, details) {
 
   const batch = writeBatch(db)
   for (const [vendorId, lines] of byVendor) {
-    const ref = doc(collection(db, 'orders')) // new document, auto id
-    batch.set(ref, {
-      studentUid: user.uid,
-      studentName: details.name,
-      mahallah: details.mahallah,
-      pickupTime: details.pickupTime,
-      vendorId,
-      vendorName: lines[0].item.vendorName,
-      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
-      items: lines.map(({ item, qty }) => ({
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        qty,
-      })),
-      total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
-      status: 'Received',
-      createdAt: serverTimestamp(),
-    })
-  }
+  const ref = doc(collection(db, 'orders')) // new document, auto id
+  const subtotal = lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0)
+  const promoApplies = promo && promo.vendorId === vendorId
+  const discount = promoApplies ? calculateDiscount(subtotal, promo.discountPercent) : 0
+  const orderTotal = Math.round((subtotal - discount) * 100) / 100
+  batch.set(ref, {
+    studentUid: user.uid,
+    studentName: details.name,
+    mahallah: details.mahallah,
+    pickupTime: details.pickupTime,
+    vendorId,
+    vendorName: lines[0].item.vendorName,
+    vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
+    items: lines.map(({ item, qty }) => ({
+      itemId: item.id,
+      name: item.name,
+      price: item.price,
+      qty,
+    })),
+    promoCode: promoApplies ? promo.code : null,
+    discount,
+    total: orderTotal,
+    status: 'Received',
+    createdAt: serverTimestamp(),
+  })
+}
   await batch.commit()
 }
 

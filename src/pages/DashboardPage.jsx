@@ -5,6 +5,7 @@ import { setVendorOpen, subscribeToMyVendor } from '../services/vendors.js'
 import VendorOrders from '../components/VendorOrders.jsx'
 import MenuManager from '../components/MenuManager.jsx'
 import QueueSettings from '../features/queue/QueueSettings.jsx'
+import PromoManager from '../features/promos/PromoManager.jsx'
 import { Loading } from '../components/Status.jsx'
 
 function DashboardPage() {
@@ -33,6 +34,7 @@ function DashboardPage() {
       </label>
       <VendorOrders ownerUid={user.uid} />
       <QueueSettings vendor={vendor} />
+      <PromoManager vendor={vendor} ownerUid={user.uid} />
       <MenuManager vendorId={vendor.id} />
     </section>
   )
