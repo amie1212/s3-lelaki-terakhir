@@ -16,6 +16,7 @@ import AdminPage from './pages/AdminPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import FavouritesPage from './features/favourites/FavouritesPage.jsx'
+import PromosPage from './features/promos/PromosPage.jsx'
 
 function App() {
   return (
@@ -34,6 +35,7 @@ function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="favourites" element={<FavouritesPage />} />
+                <Route path="promos" element={<PromosPage />} />
                 <Route path="become-vendor" element={<BecomeVendorPage />} />
               </Route>
 
