@@ -18,7 +18,7 @@ export function useSpecials(vendors) {
           byVendor.set(
             vendorId,
             menu
-              .filter((item) => item.special)
+              .filter((item) => item.special && item.available !== false)
               .map((item) => ({ ...item, vendorId, vendorName })),
           )
           setSpecials([...byVendor.values()].flat())

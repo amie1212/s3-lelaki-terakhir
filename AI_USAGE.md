@@ -154,3 +154,27 @@ What I kept, changed or rejected, and why: I kept the feature isolated in
 
 One thing the AI got wrong and how I fixed it: Reordering from saved favourites
 could eventually fail the checkout if a shop's ownerUid have changed after the item was saved so I added `toCartItem()` for it to look up the live vendor's ownerUid first from `useVendors()` before adding the item to the cart for checkout.
+
+## Week 11 — 2417175: pre-demo code-review fixes
+
+Tool(s): DeepSeek Harness (AI coding agent)
+
+What I asked for (2417175): Review the merged Favourites feature and the rest of
+`main` for bugs before the demo, and fix the high/medium findings: stale
+favourite data on reorder, removed shops, queue count overwritten while orders
+load, weak order rules, sold-out specials and the sign-up name race.
+
+What I kept, changed or rejected, and why: Kept 2416229 as the owner of
+`src/features/favourites/` and kept its files/headers; reorder now waits for the
+vendors to load, blocks missing/closed shops, fetches the live menu document
+with `getDoc`, blocks sold-out/deleted items, and takes the name and price from
+the live item. The queue sync skips while the orders listener is loading.
+`useSpecials` hides unavailable items. Order rules now require a positive total
+and a non-empty items list on create, and only the four known statuses on a
+vendor update. Sign-up skips the auth-state profile write while registration is
+in flight. I did not deploy the rules — the Setup lead does that after merge.
+
+One thing the AI got wrong and how I fixed it: My first reorder fix only checked
+the vendor list and still used the saved favourite's price and `available`
+field. A review found that it could add a sold-out, deleted or repriced item, so
+I changed it to fetch the live menu document first and use that data.
