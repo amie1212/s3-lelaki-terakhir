@@ -69,14 +69,22 @@ service cloud.firestore {
 
       // Create: signed in, AND studentUid == request.auth.uid,
       // AND status == 'Received', AND vendorOwnerUid == the shop's owner.
+      // Also require at least one item and a positive total, so a direct
+      // client write cannot create an empty or free order.
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'Received'
-        && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+        && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId)
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0;
 
-      // The shop moves the status forward, one step at a time (nothing else changes).
+      // The shop moves the status forward, one step at a time (nothing else
+      // changes). Only the four known statuses are accepted.
       allow update: if signedIn() && resource.data.vendorOwnerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['Received', 'Preparing', 'Ready', 'Collected'];
 
       // The student may change only the pickup time, and only while Received.
       allow update: if signedIn() && resource.data.studentUid == request.auth.uid

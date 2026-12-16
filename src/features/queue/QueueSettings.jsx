@@ -9,7 +9,11 @@ import { DEFAULT_PREP_MINUTES, MAX_PREP_MINUTES, estimateWait } from './queue.js
 // The vendor side of the feature: set the cooking time, and keep the public
 // queue count in step with the orders this shop can see.
 function QueueSettings({ vendor }) {
-  const { data: orders } = useSubscription(subscribeToVendorOrders, [vendor.ownerUid], [])
+  const { data: orders, loading: ordersLoading, error: ordersError } = useSubscription(
+    subscribeToVendorOrders,
+    [vendor.ownerUid],
+    [],
+  )
   const activeOrders = orders.filter((order) => order.status !== 'Collected')
   const [minutes, setMinutes] = useState(vendor.prepMinutes ?? DEFAULT_PREP_MINUTES)
   const [message, setMessage] = useState('')
@@ -17,13 +21,16 @@ function QueueSettings({ vendor }) {
 
   // Students cannot read other students' orders, so the count has to be copied
   // onto the shop document. While this dashboard is open it stays in step.
+  // Skip while the orders listener is still loading: the initial [] would
+  // otherwise write queueOpen = 0 over the real count on a slow connection.
   useEffect(() => {
+    if (ordersLoading || ordersError) return
     if (vendor.queueOpen === activeOrders.length) return
     const timer = setTimeout(() => {
       setQueueOpen(vendor.id, activeOrders.length).catch((err) => setError(err.message))
     }, 600)
     return () => clearTimeout(timer)
-  }, [activeOrders.length, vendor.id, vendor.queueOpen])
+  }, [activeOrders.length, ordersError, ordersLoading, vendor.id, vendor.queueOpen])
 
   async function handleSave(event) {
     event.preventDefault()
@@ -42,7 +49,7 @@ function QueueSettings({ vendor }) {
     }
   }
 
-  const preview = estimateWait(minutes, activeOrders.length)
+  const preview = ordersLoading ? null : estimateWait(minutes, activeOrders.length)
 
   return (
     <form className="card queue-settings" onSubmit={handleSave}>
@@ -73,9 +80,13 @@ function QueueSettings({ vendor }) {
       </div>
 
       <p className="muted">
-        Right now: {activeOrders.length}{' '}
-        {activeOrders.length === 1 ? 'order' : 'orders'} in the queue · students see{' '}
-        {preview ? `about ${preview.minutes} min` : 'no estimate yet'}.
+        {ordersLoading
+          ? 'Loading the current orders…'
+          : `Right now: ${activeOrders.length} ${
+              activeOrders.length === 1 ? 'order' : 'orders'
+            } in the queue · students see ${
+              preview ? `about ${preview.minutes} min` : 'no estimate yet'
+            }.`}
       </p>
 
       {activeOrders.length > 0 && (
@@ -91,9 +102,9 @@ function QueueSettings({ vendor }) {
       )}
 
       {message && <p className="queue-ok">{message}</p>}
-      {error && (
+      {(error || ordersError) && (
         <p className="field-error" role="alert">
-          {error}
+          {error || `Could not load orders: ${ordersError}`}
         </p>
       )}
     </form>

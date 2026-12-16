@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null) // NEW, next to user and loading
   const [loading, setLoading] = useState(true) // true until Firebase answers
+  const registeringRef = useRef(false)
 
   // Listen, don't ask: runs once on load and on every sign-in / sign-out.
   useEffect(() => {
@@ -29,10 +30,14 @@ export function AuthProvider({ children }) {
         return
       }
       setLoading(true) // wait for the role before showing role-based pages
-      try {
-        await ensureUserProfile(firebaseUser)
-      } catch (err) {
-        console.error(err)
+      // register() writes the profile with the real name after updateProfile;
+      // skipping here avoids a race that could overwrite the name with ''.
+      if (!registeringRef.current) {
+        try {
+          await ensureUserProfile(firebaseUser)
+        } catch (err) {
+          console.error(err)
+        }
       }
       stopProfile = subscribeToProfile(
         firebaseUser.uid,
@@ -50,10 +55,15 @@ export function AuthProvider({ children }) {
   }, [])
 
   async function register(name, email, password) {
-    const credential = await createUserWithEmailAndPassword(auth, email, password)
-    await updateProfile(credential.user, { displayName: name })
-    await ensureUserProfile(credential.user, name)
-    setUser({ ...credential.user, displayName: name }) // show the name at once
+    registeringRef.current = true
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password)
+      await updateProfile(credential.user, { displayName: name })
+      await ensureUserProfile(credential.user, name)
+      setUser({ ...credential.user, displayName: name }) // show the name at once
+    } finally {
+      registeringRef.current = false
+    }
   }
 
   function login(email, password) {
