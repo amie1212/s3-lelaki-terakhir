@@ -3,7 +3,7 @@ import { useCart } from '../hooks/useCart.js'
 import { useFavourites } from '../features/favourites/useFavourites.js'
 import MenuItemCard from './MenuItemCard.jsx'
 
-function MenuList({ items, onAdd }) {
+function MenuList({ items, onAdd, shopClosed = false }) {
   const { addToCart } = useCart()
   const { isFavourite, toggleFavourite, signedIn } = useFavourites()
   const [favError, setFavError] = useState(null)
@@ -33,6 +33,7 @@ function MenuList({ items, onAdd }) {
             onAdd={handleAdd}
             isFavourite={isFavourite(item.id)}
             onToggleFavourite={signedIn ? handleToggleFavourite : null}
+            shopClosed={shopClosed}
           />
         ))}
       </div>

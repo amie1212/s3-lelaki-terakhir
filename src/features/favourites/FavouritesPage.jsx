@@ -88,7 +88,7 @@ function FavouritesPage() {
           onRetry={reloadVendors}
         />
       )}
-      {actionError && <ErrorMessage message={actionError} />}
+      {actionError && <ErrorMessage message={actionError} prefix="" />}
 
       {favourites.length === 0 ? (
         <div className="card" style={{ marginTop: '1rem' }}>

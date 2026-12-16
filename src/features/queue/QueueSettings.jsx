@@ -15,6 +15,7 @@ function QueueSettings({ vendor }) {
     [],
   )
   const activeOrders = orders.filter((order) => order.status !== 'Collected')
+  const queueCount = Math.min(activeOrders.length, 100)
   const [minutes, setMinutes] = useState(vendor.prepMinutes ?? DEFAULT_PREP_MINUTES)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -25,12 +26,12 @@ function QueueSettings({ vendor }) {
   // otherwise write queueOpen = 0 over the real count on a slow connection.
   useEffect(() => {
     if (ordersLoading || ordersError) return
-    if (vendor.queueOpen === activeOrders.length) return
+    if (vendor.queueOpen === queueCount) return
     const timer = setTimeout(() => {
-      setQueueOpen(vendor.id, activeOrders.length).catch((err) => setError(err.message))
+      setQueueOpen(vendor.id, queueCount).catch((err) => setError(err.message))
     }, 600)
     return () => clearTimeout(timer)
-  }, [activeOrders.length, ordersError, ordersLoading, vendor.id, vendor.queueOpen])
+  }, [queueCount, ordersError, ordersLoading, vendor.id, vendor.queueOpen])
 
   async function handleSave(event) {
     event.preventDefault()

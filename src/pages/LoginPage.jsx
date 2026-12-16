@@ -29,12 +29,16 @@ function LoginPage() {
   }
 
   async function handleGoogle() {
+    if (busy) return
     setError('')
+    setBusy(true)
     try {
       await loginWithGoogle()
       navigate(goTo, { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -71,7 +75,7 @@ function LoginPage() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
 
-        <button type="button" className="btn btn-outline" onClick={handleGoogle}>
+        <button type="button" className="btn btn-outline" onClick={handleGoogle} disabled={busy}>
           Continue with Google
         </button>
 

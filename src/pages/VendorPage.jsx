@@ -28,6 +28,7 @@ function VendorPage() {
   }))
 
   const isOwner = user && vendor.ownerUid === user.uid
+  const shopClosed = !vendor.isOpen
 
   return (
     <section>
@@ -50,7 +51,13 @@ function VendorPage() {
       </div>
       <QueuePanel vendor={vendor} />
       <h2 className="section-title">Menu</h2>
-      <MenuList items={items} />
+      {shopClosed && (
+        <p className="muted">
+          This shop is closed right now. You can browse the menu, and ordering reopens when the
+          shop opens.
+        </p>
+      )}
+      <MenuList items={items} shopClosed={shopClosed} />
     </section>
   )
 }
