@@ -1,5 +1,6 @@
 import { useSubscription } from '../hooks/useSubscription.js'
 import { STATUSES, subscribeToVendorOrders, updateOrderStatus } from '../services/orders.js'
+import OrderChat from '../features/order-chat/OrderChat.jsx'
 
 function VendorOrders({ ownerUid }) {
   const { data: orders } = useSubscription(subscribeToVendorOrders, [ownerUid], [])
@@ -22,6 +23,7 @@ function VendorOrders({ ownerUid }) {
                 <p className="muted">
                   {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
                 </p>
+                <OrderChat order={order} />
               </div>
               <p className="tag">{order.status}</p>
               {next && (
