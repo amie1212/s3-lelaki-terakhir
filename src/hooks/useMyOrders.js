@@ -4,25 +4,23 @@ import { useAuth } from './useAuth.js'
 
 export function useMyOrders() {
   const { user } = useAuth()
-  const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const uid = user?.uid ?? null
+  const [state, setState] = useState({ uid: null, orders: [], error: null })
 
   useEffect(() => {
-    if (!user) return
+    if (!uid) return undefined
     const unsubscribe = subscribeToMyOrders(
-      user.uid,
-      (data) => {
-        setOrders(data)
-        setLoading(false)
-      },
-      (err) => {
-        setError(err.message)
-        setLoading(false)
-      },
+      uid,
+      (orders) => setState({ uid, orders, error: null }),
+      (err) => setState({ uid, orders: [], error: err.message }),
     )
     return unsubscribe
-  }, [user])
+  }, [uid])
 
-  return { orders, loading, error }
+  const loading = Boolean(uid) && state.uid !== uid
+  return {
+    orders: uid && state.uid === uid ? state.orders : [],
+    loading,
+    error: uid && state.uid === uid ? state.error : null,
+  }
 }

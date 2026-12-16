@@ -3,15 +3,20 @@ import { Link } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useSubscription } from '../hooks/useSubscription.js'
 import { applyAsVendor, subscribeToMyVendor } from '../services/vendors.js'
-import { Loading } from '../components/Status.jsx'
+import { ErrorMessage, Loading } from '../components/Status.jsx'
 
 function BecomeVendorPage() {
   const { user } = useAuth()
-  const { data: myVendor, loading } = useSubscription(subscribeToMyVendor, [user?.uid])
+  const { data: myVendor, loading, error: loadError } = useSubscription(
+    subscribeToMyVendor,
+    [user?.uid],
+  )
   const [values, setValues] = useState({ name: '', location: '', openHours: '' })
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   if (loading) return <Loading />
+  if (loadError) return <ErrorMessage message={loadError} onRetry={() => window.location.reload()} />
   if (myVendor) {
     return myVendor.approved ? (
       <p>
@@ -27,13 +32,23 @@ function BecomeVendorPage() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (Object.values(values).some((v) => v.trim() === '')) {
+    if (busy) return
+    const trimmed = {
+      name: values.name.trim(),
+      location: values.location.trim(),
+      openHours: values.openHours.trim(),
+    }
+    if (Object.values(trimmed).some((v) => v === '')) {
       return setError('Fill in all three fields.')
     }
+    setError('')
+    setBusy(true)
     try {
-      await applyAsVendor(user, values)
+      await applyAsVendor(user, trimmed)
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -55,8 +70,8 @@ function BecomeVendorPage() {
           {error}
         </p>
       )}
-      <button type="submit" className="btn">
-        Apply
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? 'Applying…' : 'Apply'}
       </button>
     </form>
   )

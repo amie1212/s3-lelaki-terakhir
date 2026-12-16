@@ -11,10 +11,11 @@ import { usePromos } from '../features/promos/usePromos.js'
 
 function CartPage() {
   const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { promos, error: promosError } = usePromos()
   const [appliedPromo, setAppliedPromo] = useState(null)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const navigate = useNavigate()
 
   if (cart.length === 0) {
@@ -57,7 +58,9 @@ function CartPage() {
   const finalTotal = Math.round((total - discount) * 100) / 100
 
   async function handlePlaceOrder(details) {
+    if (submitting) return
     setError('')
+    setSubmitting(true)
     try {
       await placeOrders(user, cart, details, activePromo)
       setAppliedPromo(null)
@@ -65,6 +68,8 @@ function CartPage() {
       navigate('/orders')
     } catch (err) {
       setError(`Could not place the order: ${err.message}`)
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -106,7 +111,11 @@ function CartPage() {
             {error}
           </p>
         )}
-        <CheckoutForm defaultName={user?.displayName ?? ''} onPlaceOrder={handlePlaceOrder} />
+        <CheckoutForm
+          defaultName={profile?.name || user?.displayName || ''}
+          busy={submitting}
+          onPlaceOrder={handlePlaceOrder}
+        />
       </div>
     </div>
   )

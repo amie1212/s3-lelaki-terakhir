@@ -43,7 +43,9 @@ service cloud.firestore {
     }
 
     match /vendors/{vendorId} {
-      allow read: if resource.data.approved == true || isAdmin()
+      allow get: if resource == null || resource.data.approved == true || isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if resource.data.approved == true || isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.approved == false);
@@ -55,10 +57,12 @@ service cloud.firestore {
 
       match /menu/{itemId} {
         // Menus are readable for approved shops only (plus the shop's owner
-        // and admins); unapproved menus stay private.
-        allow read: if get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
-          || isAdmin()
-          || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+        // and admins); unapproved menus stay private. Guard with exists() so a
+        // missing parent vendor does not trigger a rules evaluation error.
+        allow read: if isAdmin()
+          || (exists(/databases/$(database)/documents/vendors/$(vendorId))
+            && (get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
+              || (signedIn() && vendorOwner(vendorId) == request.auth.uid)));
         allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
       }
     }

@@ -1,6 +1,12 @@
 import FavouriteButton from '../features/favourites/FavouriteButton.jsx'
 
-function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite = null }) {
+function MenuItemCard({
+  item,
+  onAdd,
+  isFavourite = false,
+  onToggleFavourite = null,
+  shopClosed = false,
+}) {
   return (
     <article className="card menu-card">
       {item.photoUrl ? (
@@ -23,10 +29,10 @@ function MenuItemCard({ item, onAdd, isFavourite = false, onToggleFavourite = nu
       <p className="price">RM {item.price.toFixed(2)}</p>
       <button
         className="btn"
-        disabled={!item.available}
+        disabled={shopClosed || !item.available}
         onClick={() => onAdd(item)}
       >
-        {item.available ? 'Add to cart' : 'Sold out'}
+        {!item.available ? 'Sold out' : shopClosed ? 'Shop closed' : 'Add to cart'}
       </button>
     </article>
   )

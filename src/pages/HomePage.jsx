@@ -8,13 +8,13 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 
 function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { specials } = useSpecials(vendors)
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
 
-  const displayName = user?.displayName || user?.email || ''
+  const displayName = profile?.name || user?.displayName || user?.email || ''
 
   return (
     <>
