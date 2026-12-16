@@ -41,6 +41,7 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
   return (
     <form className="card form" onSubmit={handleSubmit} noValidate>
       <h3>Checkout</h3>
+      <p className="muted">Choose your pickup details and pay at the counter.</p>
 
       <label htmlFor="name">Name</label>
       <input
@@ -76,6 +77,7 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
         value={values.pickupTime}
         onChange={handleChange}
       />
+      <p className="field-hint">Pickup window: 07:00 – 22:00</p>
       {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
 
       <button type="submit" className="btn">

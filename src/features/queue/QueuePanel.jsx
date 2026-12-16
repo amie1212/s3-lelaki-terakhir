@@ -1,5 +1,6 @@
 // Feature: queue estimator · 2417175
 // Owner: 2417175
+import { ClockIcon } from '../../components/Icons.jsx'
 import { formatUpdated, queueDetail, queueHeadline } from './queue.js'
 import { useQueueEstimate } from './useQueueEstimate.js'
 
@@ -14,7 +15,10 @@ function QueuePanel({ vendor }) {
     <section className="card queue-panel" aria-live="polite">
       <div className="queue-main">
         <div>
-          <span className="tag">Queue estimator</span>
+          <span className="tag tag-accent">
+            <ClockIcon size={13} />
+            Queue estimator
+          </span>
           <h3>{headline}</h3>
           <p className="muted">{queueDetail(estimate, vendor.prepMinutes)}</p>
         </div>

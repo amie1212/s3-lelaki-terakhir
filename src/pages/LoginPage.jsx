@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../authErrors.js'
+import { BrandMark, GoogleIcon } from '../components/Icons.jsx'
 
 function LoginPage() {
   const { login, loginWithGoogle } = useAuth()
@@ -41,7 +42,13 @@ function LoginPage() {
   return (
     <section className="auth-page">
       <form className="card form" onSubmit={handleSubmit}>
-        <h2>Log in</h2>
+        <div className="auth-header">
+          <BrandMark size={34} />
+          <div>
+            <h2>Log in</h2>
+            <p className="muted">Sign in to order ahead and follow your queue live.</p>
+          </div>
+        </div>
 
         <label htmlFor="email">Email</label>
         <input
@@ -49,6 +56,7 @@ function LoginPage() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@iium.edu.my"
           required
         />
 
@@ -58,6 +66,7 @@ function LoginPage() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          placeholder="Enter your password"
           required
         />
 
@@ -71,11 +80,16 @@ function LoginPage() {
           {busy ? 'Logging in…' : 'Log in'}
         </button>
 
+        <div className="auth-divider" aria-hidden="true">
+          <span>or</span>
+        </div>
+
         <button type="button" className="btn btn-outline" onClick={handleGoogle}>
+          <GoogleIcon size={18} />
           Continue with Google
         </button>
 
-        <p className="muted">
+        <p className="auth-footer">
           No account?{' '}
           <Link to="/register" state={location.state}>
             Register

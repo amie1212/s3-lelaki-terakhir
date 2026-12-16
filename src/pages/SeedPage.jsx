@@ -17,12 +17,26 @@ function SeedPage() {
   }
 
   return (
-    <section className="card">
-      <h2 className="section-title">Seed Firestore</h2>
-      <button className="btn" onClick={handleSeed}>
-        Load demo data
-      </button>
-      {message && <p>{message}</p>}
+    <section className="narrow-page">
+      <div className="card stack-md">
+        <div>
+          <h2 className="section-title">Seed Firestore</h2>
+          <p className="muted">
+            Populate Firestore with the demo campus vendors and sample menus from{' '}
+            <code>vendors.json</code>.
+          </p>
+        </div>
+        <div>
+          <button type="button" className="btn btn-auto" onClick={handleSeed}>
+            Load demo data
+          </button>
+        </div>
+        {message && (
+          <p className="status-banner" role="status">
+            {message}
+          </p>
+        )}
+      </div>
     </section>
   )
 }

@@ -4,16 +4,17 @@ import { useEffect, useState } from 'react'
 import { useSubscription } from '../../hooks/useSubscription.js'
 import { subscribeToVendorOrders } from '../../services/orders.js'
 import { setPrepMinutes, setQueueOpen } from '../../services/vendors.js'
+import { ClockIcon } from '../../components/Icons.jsx'
 import { DEFAULT_PREP_MINUTES, MAX_PREP_MINUTES, estimateWait } from './queue.js'
 
 // The vendor side of the feature: set the cooking time, and keep the public
 // queue count in step with the orders this shop can see.
 function QueueSettings({ vendor }) {
-  const { data: orders, loading: ordersLoading, error: ordersError } = useSubscription(
-    subscribeToVendorOrders,
-    [vendor.ownerUid],
-    [],
-  )
+  const {
+    data: orders,
+    loading: ordersLoading,
+    error: ordersError,
+  } = useSubscription(subscribeToVendorOrders, [vendor.ownerUid], [])
   const activeOrders = orders.filter((order) => order.status !== 'Collected')
   const [minutes, setMinutes] = useState(vendor.prepMinutes ?? DEFAULT_PREP_MINUTES)
   const [message, setMessage] = useState('')
@@ -53,11 +54,19 @@ function QueueSettings({ vendor }) {
 
   return (
     <form className="card queue-settings" onSubmit={handleSave}>
-      <h3>Queue estimator</h3>
-      <p className="muted">
-        How long does one order take you? Students see the wait as this time ×
-        the orders you have not finished.
-      </p>
+      <div className="section-header">
+        <div>
+          <h3>Queue estimator</h3>
+          <p className="muted">
+            How long does one order take you? Students see the wait as this time × the orders you
+            have not finished.
+          </p>
+        </div>
+        <span className="tag tag-accent tabular">
+          <ClockIcon size={13} />
+          {preview ? `~${preview.minutes} min` : 'Syncing…'}
+        </span>
+      </div>
 
       <div className="queue-settings-row">
         <label htmlFor="prep-minutes">Minutes per order</label>
@@ -79,7 +88,7 @@ function QueueSettings({ vendor }) {
         </button>
       </div>
 
-      <p className="muted">
+      <p className="muted tabular">
         {ordersLoading
           ? 'Loading the current orders…'
           : `Right now: ${activeOrders.length} ${
@@ -95,7 +104,7 @@ function QueueSettings({ vendor }) {
             <li key={order.id} className="cart-line">
               <span className="cart-name">{order.studentName}</span>
               <span className="tag">{order.status}</span>
-              <span className="muted">pickup {order.pickupTime}</span>
+              <span className="muted tabular">pickup {order.pickupTime}</span>
             </li>
           ))}
         </ul>
