@@ -1,27 +1,27 @@
 /* =====================================================================
-   CampusEats — Warm Minimalist Campus Editorial Design System
+   CampusEats — Clean White + Tripadvisor Green Design System
    Preserves all shared CSS custom properties and base classes for
    branch compatibility across team features.
    ===================================================================== */
 
 :root {
   /* Core preserved tokens */
-  --green: #0F6A57;
-  --green-light: #E8F4F0;
-  --text: #161817;
-  --muted: #666B68;
-  --bg: #FAF9F6;
+  --green: #00AA6C;
+  --green-light: #E3F5EC;
+  --text: #2B2B2B;
+  --muted: #595959;
+  --bg: #FFFFFF;
   --radius: 16px;
 
   /* Extended palette & surface tokens */
   --surface: #FFFFFF;
-  --surface-subtle: #F4F2ED;
-  --border: #E7E5E0;
-  --border-strong: #D5D2CA;
-  --green-hover: #0B5546;
-  --green-ring: rgba(15, 106, 87, 0.16);
-  --open-fg: #157A4A;
-  --open-bg: #E7F6EE;
+  --surface-subtle: #F2F2F2;
+  --border: #E0E0E0;
+  --border-strong: #C7C7C7;
+  --green-hover: #008F5B;
+  --green-ring: rgba(0, 170, 108, 0.2);
+  --open-fg: #008F5B;
+  --open-bg: #E3F5EC;
   --amber: #C96A1B;
   --amber-soft: #FDF3E7;
   --amber-border: #F2D8B8;
@@ -33,12 +33,12 @@
   --radius-sm: 10px;
   --radius-lg: 22px;
   --radius-pill: 999px;
-  --shadow-xs: 0 1px 2px rgba(22, 24, 23, 0.04);
-  --shadow-sm: 0 4px 14px rgba(22, 24, 23, 0.045), 0 1px 2px rgba(22, 24, 23, 0.035);
-  --shadow-md: 0 12px 28px rgba(22, 24, 23, 0.075), 0 2px 6px rgba(22, 24, 23, 0.04);
-  --shadow-lg: 0 24px 48px rgba(22, 24, 23, 0.1), 0 4px 12px rgba(22, 24, 23, 0.05);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.05);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --green-soft: #DCEEE8;
+  --green-soft: #D6F2E6;
 
   /* Typography */
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -67,7 +67,7 @@ body {
 }
 
 ::selection {
-  background: rgba(15, 106, 87, 0.18);
+  background: rgba(0, 170, 108, 0.2);
   color: var(--text);
 }
 
@@ -154,7 +154,7 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 249, 246, 0.86);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -619,7 +619,7 @@ textarea:focus-visible {
 .btn-add.added {
   background: var(--open-bg);
   color: var(--open-fg);
-  border-color: rgba(21, 122, 74, 0.25);
+  border-color: rgba(0, 143, 91, 0.28);
 }
 
 .btn-add.added:hover:not(:disabled) {
@@ -789,10 +789,10 @@ button.card:hover {
 @keyframes status-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(21, 122, 74, 0.35);
+    box-shadow: 0 0 0 0 rgba(0, 170, 108, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(21, 122, 74, 0);
+    box-shadow: 0 0 0 4px rgba(0, 170, 108, 0);
   }
 }
 
@@ -805,8 +805,7 @@ button.card:hover {
   border-bottom: 1px solid var(--border);
   margin-bottom: 1.75rem;
   background:
-    radial-gradient(52% 90% at 12% 0%, rgba(15, 106, 87, 0.07) 0%, rgba(15, 106, 87, 0) 60%),
-    radial-gradient(40% 70% at 92% 8%, rgba(201, 106, 27, 0.05) 0%, rgba(201, 106, 27, 0) 55%);
+    radial-gradient(60% 90% at 12% 0%, rgba(0, 170, 108, 0.07) 0%, rgba(0, 170, 108, 0) 60%);
 }
 
 .hero-eyebrow {
@@ -886,7 +885,7 @@ button.card:hover {
 }
 
 .search-input::placeholder {
-  color: #8C918E;
+  color: #7A7A7A;
 }
 
 .search-input:focus {
@@ -966,7 +965,7 @@ button.card:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF5 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4FBF8 100%);
   border: 1px solid var(--amber-border);
   border-radius: var(--radius);
   padding: 1.15rem 1.3rem;
@@ -1109,11 +1108,11 @@ button.card:hover {
 }
 
 /* 5 editorial monogram tones */
-.thumb.tone-0 { background: #E8F4F0; color: #0F6A57; }
-.thumb.tone-1 { background: #F5EFE4; color: #8A5A2B; }
-.thumb.tone-2 { background: #F8EAE5; color: #A64B32; }
-.thumb.tone-3 { background: #EAF1F4; color: #2D5C70; }
-.thumb.tone-4 { background: #EFF1E8; color: #54633B; }
+.thumb.tone-0 { background: #E3F5EC; color: #008F5B; }
+.thumb.tone-1 { background: #E8F1FA; color: #2B6CB0; }
+.thumb.tone-2 { background: #FDEBE9; color: #C0392B; }
+.thumb.tone-3 { background: #EDF0F2; color: #4A5568; }
+.thumb.tone-4 { background: #F1EBF7; color: #6B46C1; }
 
 .vendor-card-body {
   flex: 1;
@@ -1166,7 +1165,7 @@ button.card:hover {
 
 .meta-line svg {
   flex-shrink: 0;
-  color: #8A8F8C;
+  color: #7A7A7A;
 }
 
 .vendor-card-footer {
@@ -1344,7 +1343,7 @@ button.card:hover {
   margin: 0 0 1.75rem;
   display: grid;
   gap: 0.65rem;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBFBF9 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FCFA 100%);
 }
 
 .queue-main {
@@ -1631,7 +1630,7 @@ button.card:hover {
 
 .promo-card.selected {
   border-color: var(--green);
-  background: #F6FBF9;
+  background: #F2FBF7;
 }
 
 .promo-code-chip {
@@ -1650,7 +1649,7 @@ button.card:hover {
 
 .promo-banner {
   background: var(--green-light);
-  border: 1px solid rgba(15, 106, 87, 0.22);
+  border: 1px solid rgba(0, 170, 108, 0.25);
   border-radius: var(--radius);
   padding: 0.95rem 1.15rem;
   margin-bottom: 1rem;
@@ -2157,7 +2156,7 @@ button.card:hover {
 .skeleton-line.w-45 { width: 45%; }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #EFECE6 25%, #F7F5F0 50%, #EFECE6 75%);
+  background: linear-gradient(90deg, #EFEFEF 25%, #F7F7F7 50%, #EFEFEF 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -2220,7 +2219,7 @@ button.card:hover {
 
 .toast button.link-dark {
   background: transparent;
-  color: #D5D2CA;
+  color: #B0B0B0;
   text-decoration: underline;
 }
 

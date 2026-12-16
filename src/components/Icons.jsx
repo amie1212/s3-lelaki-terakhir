@@ -17,18 +17,18 @@ export function BrandMark({ size = 28, className = '' }) {
       aria-hidden="true"
       className={className}
     >
-      <rect width="32" height="32" rx="9" fill="#0F6A57" />
+      <rect width="32" height="32" rx="9" fill="#00AA6C" />
       <path
         d="M9.5 20h13a.75.75 0 0 1 .75.75v.25a2 2 0 0 1-2 2h-10.5a2 2 0 0 1-2-2v-.25A.75.75 0 0 1 9.5 20Z"
-        fill="#FAF9F6"
+        fill="#FFFFFF"
       />
       <path
         d="M10.5 17.75c0-3.45 2.46-6.25 5.5-6.25s5.5 2.8 5.5 6.25"
-        stroke="#FAF9F6"
+        stroke="#FFFFFF"
         strokeWidth="2"
         strokeLinecap="round"
       />
-      <circle cx="16" cy="9.25" r="1.5" fill="#E8F4F0" />
+      <circle cx="16" cy="9.25" r="1.5" fill="#E3F5EC" />
     </svg>
   )
 }
