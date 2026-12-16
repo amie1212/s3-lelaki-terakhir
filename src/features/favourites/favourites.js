@@ -1,9 +1,11 @@
 // Feature: favourites · 2416229
 // Owner: 2416229
+// Reviewed and fixed by 2417175: reorder now checks the live menu and shop.
 import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -50,16 +52,25 @@ export function removeFavourite(uid, itemId) {
   return deleteDoc(doc(db, 'users', uid, 'favourites', itemId))
 }
 
-// Build a cart-ready item from a saved favourite, using live vendor owner info when available.
-export function toCartItem(fav, liveVendor) {
+// Read the current menu document. A saved favourite keeps the old name, price
+// and availability forever, so reorder must not trust those saved values.
+export async function getLiveMenuItem(fav) {
+  if (!fav?.vendorId || !fav?.id) return null
+  const snap = await getDoc(doc(db, 'vendors', fav.vendorId, 'menu', fav.id))
+  return snap.exists() ? { id: snap.id, vendorId: fav.vendorId, ...snap.data() } : null
+}
+
+// Build a cart-ready item from a saved favourite, using the live menu item and
+// live vendor (name, owner, availability) when they are available.
+export function toCartItem(fav, liveVendor, liveItem = fav) {
   return {
     id: fav.id,
-    name: fav.name,
-    description: fav.description ?? '',
-    price: Number(fav.price),
-    category: fav.category ?? '',
-    photoUrl: fav.photoUrl ?? null,
-    available: true,
+    name: liveItem.name ?? fav.name,
+    description: liveItem.description ?? fav.description ?? '',
+    price: Number(liveItem.price ?? fav.price),
+    category: liveItem.category ?? fav.category ?? '',
+    photoUrl: liveItem.photoUrl ?? fav.photoUrl ?? null,
+    available: liveItem.available !== false,
     vendorId: fav.vendorId,
     vendorName: liveVendor?.name ?? fav.vendorName ?? 'Campus shop',
     vendorOwnerUid: liveVendor?.ownerUid ?? fav.vendorOwnerUid ?? null,
