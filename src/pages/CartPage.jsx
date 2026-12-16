@@ -7,10 +7,12 @@ import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 import PromoInput from '../features/promos/PromoInput.jsx'
 import { calculateDiscount } from '../features/promos/promos.js'
+import { usePromos } from '../features/promos/usePromos.js'
 
 function CartPage() {
   const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
   const { user } = useAuth()
+  const { promos, error: promosError } = usePromos()
   const [appliedPromo, setAppliedPromo] = useState(null)
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -38,8 +40,12 @@ function CartPage() {
   }
 
   const vendorIds = [...new Set(cart.map((line) => line.item.vendorId))]
-  const activePromo =
-    appliedPromo && vendorIds.includes(appliedPromo.vendorId) ? appliedPromo : null
+  const availablePromos = promos.filter(
+    (p) => p.active !== false && vendorIds.includes(p.vendorId),
+  )
+  const activePromo = appliedPromo
+    ? (availablePromos.find((p) => p.id === appliedPromo.id) ?? null)
+    : null
   const matchingSubtotal = activePromo
     ? cart
         .filter((line) => line.item.vendorId === activePromo.vendorId)
@@ -87,7 +93,8 @@ function CartPage() {
         </div>
 
         <PromoInput
-          vendorIds={vendorIds}
+          availablePromos={availablePromos}
+          loadError={promosError}
           appliedPromo={activePromo}
           onApply={setAppliedPromo}
         />

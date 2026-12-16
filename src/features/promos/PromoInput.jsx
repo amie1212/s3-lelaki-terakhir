@@ -1,15 +1,11 @@
 // Feature: Promotions
 // Owner: 2412833
 import { useState } from 'react'
-import { usePromos } from './usePromos.js'
 import PromoList from './PromoList.jsx'
 
-function PromoInput({ vendorIds, appliedPromo, onApply }) {
-  const { promos } = usePromos()
+function PromoInput({ availablePromos = [], loadError = null, appliedPromo, onApply }) {
   const [inputCode, setInputCode] = useState('')
   const [error, setError] = useState('')
-
-  const availablePromos = promos.filter((p) => vendorIds.includes(p.vendorId))
 
   function handleApplyCode(e) {
     e.preventDefault()
@@ -56,9 +52,9 @@ function PromoInput({ vendorIds, appliedPromo, onApply }) {
         </form>
       )}
 
-      {error && (
+      {(error || loadError) && (
         <p className="field-error" role="alert">
-          {error}
+          {error || loadError}
         </p>
       )}
 
@@ -68,6 +64,7 @@ function PromoInput({ vendorIds, appliedPromo, onApply }) {
           <PromoList
             promos={availablePromos}
             onSelect={handlePickPromo}
+            selectedId={appliedPromo?.id}
             selectedCode={appliedPromo?.code}
           />
         </div>

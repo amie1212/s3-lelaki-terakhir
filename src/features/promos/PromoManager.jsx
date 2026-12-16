@@ -41,6 +41,24 @@ function PromoManager({ vendor, ownerUid }) {
     }
   }
 
+  async function handleToggleActive(promoId, active) {
+    setError('')
+    try {
+      await setPromoActive(promoId, active)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function handleDelete(promoId) {
+    setError('')
+    try {
+      await deletePromo(promoId)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <section>
       <h3 className="section-title">Promotions</h3>
@@ -63,14 +81,14 @@ function PromoManager({ vendor, ownerUid }) {
                     <input
                       type="checkbox"
                       checked={Boolean(promo.active)}
-                      onChange={(e) => setPromoActive(promo.id, e.target.checked)}
+                      onChange={(e) => handleToggleActive(promo.id, e.target.checked)}
                     />{' '}
                     Active
                   </label>
                   <button
                     type="button"
                     className="link danger"
-                    onClick={() => deletePromo(promo.id)}
+                    onClick={() => handleDelete(promo.id)}
                   >
                     Delete
                   </button>
