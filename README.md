@@ -10,7 +10,7 @@ Section 3 · Group 07 · **s3-lelaki-terakhir**
 
 | Matric | Role | Shop | Feature | Folder |
 | --- | --- | --- | --- | --- |
-| 2412833 | Member | _to add_ | _to add_ | _to add_ |
+| 2412833 | Member | McDonald's | 10 · Promotions | `src/features/promos/` |
 | 2416229 | Member | Woodfire | 9 · Favourites | `src/features/favourites/` |
 | 2417045 | Member | Hot Bird | 7 · Ratings and reviews | `src/features/ratings/` |
 | 2417175 | Setup lead | Kafe Mahallah Faruq | 3 · Queue estimator | `src/features/queue/` |

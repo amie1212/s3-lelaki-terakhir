@@ -245,22 +245,95 @@
         "available": true
       }
     ]
-  },
+  }, 
   {
-    "id": "2418497-gepuk-t20",
-    "name": "Nasi Ayam Gepuk T20",
-    "location": "Mahallah Ali Cafeteria",
-    "openHours": "11:00 am - 10:00 pm",
+    "id": "2412833-mcdonalds",
+    "name": "McDonald's",
+    "location": "Taman Melati, 53100 Kuala Lumpur",
+    "openHours": "7:00 am - 11:00 pm",
     "isOpen": true,
     "menu": [
-      { "id": "2418497-m1", "name": "Set Biasa", "description": "Nasi, ayam gepuk, sambal gesek, kacang gajus, kubis goreng, timun.", "price": 9.00, "category": "Sets", "available": true },
-      { "id": "2418497-m2", "name": "Set Extra Pedas", "description": "Nasi, ayam gepuk dengan extra sambal level neraka,kacang gajus, kubis goreng.", "price": 9.50, "category": "Sets", "available": true },
-      { "id": "2418497-m3", "name": "Set Double Ayam", "description": "Nasi dengan dua ketul ayam gepuk, sambal,kacang gajus, kubis goreng.", "price": 14.00, "category": "Sets", "available": true },
-      { "id": "2418497-m4", "name": "Set T20 Premium", "description": "Nasi, ayam gepuk saiz besar, telur dadar,sambal,kacang gajus, tempe, tauhu, kubis goreng, sup.", "price": 18.00, "category": "Sets", "available": true },
-      { "id": "2418497-m5", "name": "Tambah Nasi", "description": "Nasi putih extra.", "price": 2.00, "category": "Add-ons", "available": true },
-      { "id": "2418497-m6", "name": "Tambah Kubis Goreng", "description": "Satu portion kubis goreng rangup.", "price": 2.50, "category": "Add-ons", "available": true },
-      { "id": "2418497-m7", "name": "Teh O Ais", "description": "Teh O Ais pekat dan manis.", "price": 2.50, "category": "Drinks", "available": true },
-      { "id": "2418497-m8", "name": "Sirap Bandung Ais", "description": "Sirap ros dengan susu.", "price": 3.00, "category": "Drinks", "available": true }
+      {
+        "id": "2412833-m1",
+        "name": "Big Mac",
+        "description": "Two beef patties, special sauce, lettuce, cheese, pickles and onions on a sesame bun",
+        "price": 13.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m2",
+        "name": "McSpicy",
+        "description": "Crispy spicy chicken thigh with lettuce and mayo",
+        "price": 13.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m3",
+        "name": "Filet-O-Fish",
+        "description": "Fish fillet with tartar sauce and cheese",
+        "price": 11.50,
+        "category": "Burgers",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m4",
+        "name": "Ayam Goreng McD (2 pcs)",
+        "description": "Two pieces of crispy fried chicken",
+        "price": 11.50,
+        "category": "Chicken",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m5",
+        "name": "Chicken McNuggets (6 pcs)",
+        "description": "Six golden chicken nuggets with dipping sauce",
+        "price": 10.50,
+        "category": "Chicken",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m6",
+        "name": "Large Fries",
+        "description": "Golden crispy fries, lightly salted",
+        "price": 7.50,
+        "category": "Sides",
+        "available": true,
+        "popular": true
+      },
+      {
+        "id": "2412833-m7",
+        "name": "Oreo McFlurry",
+        "description": "Soft serve ice cream with Oreo cookie pieces",
+        "price": 8.50,
+        "category": "Desserts",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m8",
+        "name": "Iced Milo",
+        "description": "Cold chocolate malt drink",
+        "price": 5.50,
+        "category": "Drinks",
+        "available": true,
+        "popular": false
+      },
+      {
+        "id": "2412833-m9",
+        "name": "Coca-Cola",
+        "description": "Chilled carbonated drink",
+        "price": 4.50,
+        "category": "Drinks",
+        "available": false,
+        "popular": false
+      }
     ]
   }
 ]
