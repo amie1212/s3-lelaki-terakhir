@@ -38,7 +38,7 @@ function AdminPage() {
             </p>
             <button
               className="btn btn-small"
-              disabled={busyId === vendor.id}
+              disabled={Boolean(busyId)}
               onClick={() => handleApprove(vendor)}
             >
               {busyId === vendor.id ? 'Approving…' : 'Approve'}

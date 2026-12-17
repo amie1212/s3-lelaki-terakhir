@@ -63,8 +63,21 @@ export async function placeOrders(user, cart, details, promo = null) {
 
     const ref = doc(collection(db, 'orders')) // new document, auto id
     const subtotal = resolvedLines.reduce((sum, { item, qty }) => sum + item.price * qty, 0)
-    const promoApplies = promo && promo.vendorId === vendorId
-    const discount = promoApplies ? calculateDiscount(subtotal, promo.discountPercent) : 0
+
+    // Live-validate the promo so a stale/inactive code cannot be applied.
+    let livePromo = null
+    if (promo && promo.vendorId === vendorId) {
+      const promoSnap = await getDoc(doc(db, 'promos', promo.id))
+      if (!promoSnap.exists()) {
+        throw new Error(`Promo code "${promo.code}" is no longer active.`)
+      }
+      livePromo = promoSnap.data()
+      if (livePromo.active !== true || livePromo.vendorId !== vendorId) {
+        throw new Error(`Promo code "${promo.code}" is no longer active.`)
+      }
+    }
+
+    const discount = livePromo ? calculateDiscount(subtotal, livePromo.discountPercent) : 0
     const orderTotal = Math.round((subtotal - discount) * 100) / 100
     if (orderTotal <= 0) {
       throw new Error('Order total must be more than RM 0.')
@@ -83,7 +96,7 @@ export async function placeOrders(user, cart, details, promo = null) {
         price: item.price,
         qty,
       })),
-      promoCode: promoApplies ? promo.code : null,
+      promoCode: livePromo ? livePromo.code : null,
       discount,
       total: orderTotal,
       status: 'Received',

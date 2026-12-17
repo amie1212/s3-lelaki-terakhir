@@ -22,6 +22,7 @@ function MenuManager({ vendorId }) {
   const { data: menu, error: loadError } = useSubscription(subscribeToMenu, [vendorId], [])
   const [values, setValues] = useState(EMPTY)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const handleChange = (e) => {
     const { name, type, value, checked } = e.target
@@ -30,6 +31,7 @@ function MenuManager({ vendorId }) {
 
   async function handleAdd(e) {
     e.preventDefault()
+    if (busy) return
     const price = Number(values.price)
     if (!values.name.trim() || !Number.isFinite(price) || price <= 0) {
       return setError('Name and a price above 0 are required.')
@@ -41,13 +43,14 @@ function MenuManager({ vendorId }) {
       }
     }
     setError('')
+    setBusy(true)
     try {
       await addMenuItem(vendorId, {
         name: values.name.trim(),
         description: values.description,
         price,
         category: values.category,
-        photoUrl: values.photoUrl,
+        photoUrl: values.photoUrl.trim(),
         special: values.special,
         specialEndsAt: values.special
           ? Timestamp.fromDate(new Date(values.specialEndsAt))
@@ -56,6 +59,8 @@ function MenuManager({ vendorId }) {
       setValues(EMPTY)
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -193,8 +198,8 @@ function MenuManager({ vendorId }) {
               {error}
             </p>
           )}
-          <button type="submit" className="btn">
-            Add item
+          <button type="submit" className="btn" disabled={busy}>
+            {busy ? 'Adding…' : 'Add item'}
           </button>
         </form>
       </div>
