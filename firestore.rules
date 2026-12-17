@@ -72,6 +72,35 @@ service cloud.firestore {
               || (signedIn() && vendorOwner(vendorId) == request.auth.uid)));
         allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
       }
+
+      // --- Feature: Ratings · owner 2417045 ---
+      match /reviews/{uid} {
+        allow read: if isAdmin()
+          || (exists(/databases/$(database)/documents/vendors/$(vendorId))
+            && (get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
+              || (signedIn() && vendorOwner(vendorId) == request.auth.uid)));
+        allow create: if isUser(uid)
+          && vendorExists(vendorId)
+          && vendorData(vendorId).get('approved', false) == true
+          && vendorData(vendorId).get('ownerUid', null) != request.auth.uid
+          && request.resource.data.studentUid == request.auth.uid
+          && request.resource.data.studentName is string
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() <= 500;
+        allow update: if isUser(uid)
+          && request.resource.data.studentUid == resource.data.studentUid
+          && request.resource.data.studentName is string
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() <= 500;
+        allow delete: if isUser(uid) || isAdmin();
+      }
+      // ------
     }
 
     match /orders/{orderId} {
