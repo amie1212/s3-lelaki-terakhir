@@ -136,5 +136,29 @@ service cloud.firestore {
       allow delete: if signedIn()
         && (resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
     }
+
+    // 2418497: order chat — only this order's student and its shop's vendor
+    // can read and send messages; messages cannot be edited or deleted.
+    match /orders/{orderId}/messages/{messageId} {
+      function order() {
+        return get(/databases/$(database)/documents/orders/$(orderId)).data;
+      }
+      function inOrder() {
+        return signedIn() && (order().studentUid == request.auth.uid
+          || order().vendorOwnerUid == request.auth.uid);
+      }
+
+      allow read: if inOrder();
+
+      allow create: if inOrder()
+        && request.resource.data.keys().hasOnly(['text', 'senderUid', 'senderRole', 'createdAt'])
+        && request.resource.data.senderUid == request.auth.uid
+        && ((request.resource.data.senderRole == 'student' && order().studentUid == request.auth.uid)
+          || (request.resource.data.senderRole == 'vendor' && order().vendorOwnerUid == request.auth.uid))
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time;
+    }
   }
 }

@@ -211,3 +211,14 @@ a.card:hover { border-color: var(--green-light); }
 .fav-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .fav-card { display: flex; flex-direction: column; }
 .fav-card .btn { margin-top: auto; }
+
+/* 2418497: order chat */
+.chat { margin-top: 0.6rem; border-top: 1px solid #e3e7ec; padding-top: 0.6rem; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; }
+.chat-list { list-style: none; padding: 0; margin: 0.5rem 0; max-height: 240px; overflow-y: auto; display: grid; gap: 0.4rem; }
+.chat-msg { background: #f1f3f5; border-radius: 8px; padding: 0.4rem 0.6rem; max-width: 80%; }
+.chat-msg.mine { background: var(--green-light); justify-self: end; }
+.chat-msg p { margin: 0.1rem 0 0; }
+.chat-who { font-size: 0.75rem; color: var(--muted); }
+.chat-form { display: flex; gap: 0.5rem; }
+.chat-form input { flex: 1; }
