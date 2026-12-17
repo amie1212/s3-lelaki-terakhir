@@ -32,7 +32,10 @@ function SpecialBanner({ specials }) {
 
   return (
     <div style={{ display: 'grid', gap: '1rem', marginBottom: '1.5rem' }}>
-      {specials.map((special) => (
+      {specials.map((special) => {
+        const left = formatLeft(endTime(special), now)
+        const ended = left === 'Ended'
+        return (
         <Link
           key={`${special.vendorId}-${special.id}`}
           to={`/vendor/${special.vendorId}`}
@@ -65,16 +68,17 @@ function SpecialBanner({ specials }) {
               RM {Number(special.price).toFixed(2)}
             </p>
             <p className="muted" style={{ margin: '0.2rem 0', fontWeight: 600 }}>
-              {formatLeft(endTime(special), now) === 'Ended'
-                ? 'Offer ended'
-                : `Ends in: ${formatLeft(endTime(special), now)}`}
+              {ended ? 'Offer ended' : `Ends in: ${left}`}
             </p>
-            <span style={{ fontSize: '0.85rem', color: 'var(--green)', fontWeight: 600 }}>
-              Order now →
-            </span>
+            {!ended && (
+              <span style={{ fontSize: '0.85rem', color: 'var(--green)', fontWeight: 600 }}>
+                Order now →
+              </span>
+            )}
           </div>
         </Link>
-      ))}
+        )
+      })}
     </div>
   )
 }

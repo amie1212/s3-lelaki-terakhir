@@ -78,7 +78,13 @@ export function applyAsVendor(user, { name, location, openHours }) {
 export async function approveVendor(vendor) {
   const batch = writeBatch(db)
   batch.update(doc(db, 'vendors', vendor.id), { approved: true })
-  batch.update(doc(db, 'users', vendor.ownerUid), { role: 'vendor' })
+  if (vendor.ownerUid) {
+    const ownerSnap = await getDoc(doc(db, 'users', vendor.ownerUid))
+    // Never demote an admin who happens to own this shop.
+    if (ownerSnap.exists() && ownerSnap.data().role !== 'admin') {
+      batch.update(doc(db, 'users', vendor.ownerUid), { role: 'vendor' })
+    }
+  }
   await batch.commit()
 }
 

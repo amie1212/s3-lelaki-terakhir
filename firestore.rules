@@ -10,6 +10,13 @@ service cloud.firestore {
     function vendorOwner(vendorId) {
       return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
     }
+    function vendorExists(vendorId) {
+      return vendorId is string
+        && exists(/databases/$(database)/documents/vendors/$(vendorId));
+    }
+    function vendorData(vendorId) {
+      return get(/databases/$(database)/documents/vendors/$(vendorId)).data;
+    }
 
     // 2417175: queue estimator — the shop's vendor (or an admin) writes these
     // fields; values must be whole numbers inside a sensible range.
@@ -78,7 +85,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'Received'
-        && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId)
+        && vendorExists(request.resource.data.vendorId)
+        && vendorData(request.resource.data.vendorId).get('approved', false) == true
+        && vendorData(request.resource.data.vendorId).get('isOpen', true) != false
+        && request.resource.data.vendorOwnerUid == vendorData(request.resource.data.vendorId).get('ownerUid', null)
         && request.resource.data.total is number
         && request.resource.data.total > 0
         && request.resource.data.items is list
@@ -104,8 +114,10 @@ service cloud.firestore {
     match /promos/{promoId} {
       allow read: if signedIn();
       allow create: if signedIn()
+        && vendorExists(request.resource.data.vendorId)
+        && vendorData(request.resource.data.vendorId).get('approved', false) == true
+        && vendorData(request.resource.data.vendorId).get('ownerUid', null) == request.auth.uid
         && request.resource.data.vendorId is string
-        && vendorOwner(request.resource.data.vendorId) == request.auth.uid
         && request.resource.data.vendorOwnerUid == request.auth.uid
         && request.resource.data.vendorName is string
         && request.resource.data.code is string

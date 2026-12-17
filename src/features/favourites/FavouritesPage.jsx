@@ -28,6 +28,7 @@ function FavouritesPage() {
   const vendorById = new Map(vendors.map((v) => [v.id, v]))
 
   async function handleReorder(fav) {
+    if (busyId) return
     setActionError(null)
     const liveVendor = vendorById.get(fav.vendorId)
     if (!liveVendor) {
@@ -111,7 +112,7 @@ function FavouritesPage() {
             const reorderDisabled =
               vendorsLoading ||
               Boolean(vendorsError) ||
-              busyId === fav.id ||
+              Boolean(busyId) ||
               shopGone ||
               shopClosed
 
