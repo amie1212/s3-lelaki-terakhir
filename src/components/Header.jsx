@@ -3,12 +3,13 @@ import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
 
 function Header() {
-  const { count } = useCart()
-  const { user, role, logout } = useAuth()
+  const { count, clearCart } = useCart()
+  const { user, profile, role, logout } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
     await logout()
+    clearCart()
     navigate('/')
   }
 
@@ -35,7 +36,7 @@ function Header() {
         {user ? (
           <>
             <span className="user-name">
-              Hi, {user.displayName || user.email}
+              Hi, {profile?.name || user.displayName || user.email}
               {role ? ` (${role})` : ''}
             </span>
             <button type="button" className="link" onClick={handleLogout}>

@@ -9,9 +9,11 @@ function PromoManager({ vendor, ownerUid }) {
   const [code, setCode] = useState('')
   const [discountPercent, setDiscountPercent] = useState('10')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   async function handleCreate(e) {
     e.preventDefault()
+    if (busy) return
     const cleanCode = code.trim().toUpperCase()
     const percent = Number(discountPercent)
 
@@ -26,6 +28,7 @@ function PromoManager({ vendor, ownerUid }) {
     }
 
     setError('')
+    setBusy(true)
     try {
       await createPromo({
         vendorId: vendor.id,
@@ -38,6 +41,8 @@ function PromoManager({ vendor, ownerUid }) {
       setDiscountPercent('10')
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -125,8 +130,8 @@ function PromoManager({ vendor, ownerUid }) {
               {error}
             </p>
           )}
-          <button type="submit" className="btn">
-            Add promo
+          <button type="submit" className="btn" disabled={busy}>
+            {busy ? 'Adding…' : 'Add promo'}
           </button>
         </form>
       </div>

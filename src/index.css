@@ -108,6 +108,8 @@ a.card:hover { border-color: var(--green-light); }
 .container a { color: var(--green); }
 .order-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
 .container a.card { color: inherit; }
+.container a.btn { color: #fff; text-decoration: none; }
+.container a.btn-outline { color: var(--green); }
 
 /* Week 5 additions */
 .auth-page { max-width: 420px; margin: 2rem auto; }

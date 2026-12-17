@@ -4,6 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -77,7 +78,13 @@ export function applyAsVendor(user, { name, location, openHours }) {
 export async function approveVendor(vendor) {
   const batch = writeBatch(db)
   batch.update(doc(db, 'vendors', vendor.id), { approved: true })
-  batch.update(doc(db, 'users', vendor.ownerUid), { role: 'vendor' })
+  if (vendor.ownerUid) {
+    const ownerSnap = await getDoc(doc(db, 'users', vendor.ownerUid))
+    // Never demote an admin who happens to own this shop.
+    if (ownerSnap.exists() && ownerSnap.data().role !== 'admin') {
+      batch.update(doc(db, 'users', vendor.ownerUid), { role: 'vendor' })
+    }
+  }
   await batch.commit()
 }
 
@@ -106,14 +113,33 @@ function endOfToday() {
 export async function seedDemoData(vendors) {
   const batch = writeBatch(db)
   for (const { menu, id, ...vendor } of vendors) {
-    // Seeded shops are approved demo shops that nobody owns yet.
-    batch.set(doc(db, 'vendors', id), {
-      ...vendor,
-      approved: true,
-      ownerUid: null,
-      prepMinutes: vendor.prepMinutes ?? SEED_PREP_MINUTES,
-      queueOpen: vendor.queueOpen ?? 0,
-    })
+    const existing = await getDoc(doc(db, 'vendors', id))
+    if (existing.exists()) {
+      // Preserve live ownership and shop state so re-seeding never un-owns a
+      // shop or wipes queueUpdatedAt; merge keeps other live fields intact.
+      const current = existing.data()
+      batch.set(
+        doc(db, 'vendors', id),
+        {
+          ...vendor,
+          approved: current.approved ?? true,
+          ownerUid: current.ownerUid ?? null,
+          isOpen: current.isOpen ?? vendor.isOpen,
+          prepMinutes: current.prepMinutes ?? vendor.prepMinutes ?? SEED_PREP_MINUTES,
+          queueOpen: current.queueOpen ?? vendor.queueOpen ?? 0,
+        },
+        { merge: true },
+      )
+    } else {
+      // Seeded shops are approved demo shops that nobody owns yet.
+      batch.set(doc(db, 'vendors', id), {
+        ...vendor,
+        approved: true,
+        ownerUid: null,
+        prepMinutes: vendor.prepMinutes ?? SEED_PREP_MINUTES,
+        queueOpen: vendor.queueOpen ?? 0,
+      })
+    }
     for (const { id: itemId, ...item } of menu) {
       const payload = item.special ? { ...item, specialEndsAt: endOfToday() } : item
       batch.set(doc(db, 'vendors', id, 'menu', itemId), payload)

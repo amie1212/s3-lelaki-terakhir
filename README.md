@@ -1,88 +1,77 @@
 # CampusEats — BICS 3301 group project
 
-One app, many shops: every member brings the shop they built in Weeks 1–8, and
+One app, many shops: every member brings the shop they built in Weeks 1–8 and
 adds one feature of their own. The app is React + Vite with Firebase Auth and
 Cloud Firestore.
 
 ## Group members
 
-Section 3 · Group 07 · **s3-lelaki-terakhir**
+Section 3 · **s3-lelaki-terakhir**
 
-| Matric | Role | Shop | Feature | Folder |
+| Matric | Name | Role | Shop | Feature |
 | --- | --- | --- | --- | --- |
-| 2412833 | Member | McDonald's | 10 · Promotions | `src/features/promos/` |
-| 2416229 | Member | Woodfire | 9 · Favourites | `src/features/favourites/` |
-| 2417045 | Member | Hot Bird | 7 · Ratings and reviews | `src/features/ratings/` |
-| 2417175 | Setup lead | Kafe Mahallah Faruq | 3 · Queue estimator | `src/features/queue/` |
-| 2418497 | Member | Nasi Ayam Gepuk T20 | 11 · Order chat | `src/features/order-chat/` |
+| 2417175 | Abdullah Najmi bin Najib | Setup lead | Kafe Mahallah Faruq | 3 · Queue estimator |
+| 2412833 | Muhammad Arfan bin Abu Razim | Member | McDonald's | 10 · Promotions |
+| 2416229 | Mikhaiel | Member | Woodfire | 9 · Favourites |
+| 2417045 | Irfan | Member | Hot Bird | 7 · Ratings and reviews |
+| 2418497 | Ahmad Fawwaz | Member | Nasi Ayam Gepuk T20 | Order chat |
 
-Setup lead also builds one feature. Groupmates: replace your row's `_to add_`
-cells, add your shop to `public/api/vendors.json` and your feature to
-`src/features/<name>/`.
+## What each member did
+
+- **2417175 — Abdullah Najmi bin Najib (setup lead).** Set up the group repo,
+  Firebase project, auth and role system, then built the **queue estimator**
+  (feature 3): a live "About X minutes" wait on each vendor card and shop page.
+  **Shop:** *Kafe Mahallah Faruq*, Mahallah Faruq Block B, 7:00 am–10:00 pm —
+  9 items across Rice, Noodles, Drinks and Snacks.
+
+- **2412833 — Muhammad Arfan bin Abu Razim.** Built **promotions**
+  (feature 10): vendors create promo codes (3–20 chars, 1–50% off), students
+  apply them at checkout for a live-validated discount, with a promo manager on
+  the vendor dashboard. **Shop:** *McDonald's*, Taman Melati, 7:00 am–11:00 pm —
+  9 items.
+
+- **2416229 — Mikhaiel.** Built **favourites** (feature 9): students save menu
+  items with a heart, then reorder from `/favourites` with live price and
+  availability checks before anything is added to the cart. **Shop:** *Woodfire*,
+  Student Mall Level 1, 9:00 am–10:00 pm — 8 items.
+
+- **2417045 — Irfan.** Owns the **ratings and reviews** feature (feature 7).
+  **Shop:** *Hot Bird*, The Exchange TRX, 10:00 am–10:00 pm — 9 items.
+
+- **2418497 — Ahmad Fawwaz.** Built **order chat**: a conversation between the
+  student and the shop attached to each order, on both the student's orders page
+  and the vendor dashboard. **Shop:** *Nasi Ayam Gepuk T20*, Mahallah Ali
+  Cafeteria, 11:00 am–10:00 pm — 8 items.
 
 ## What is built (up to the Firebase milestone)
 
-- Email/password and Google sign-in, protected routes.
-- Roles — `student`, `vendor`, `admin` — in `users/{uid}.role`, with the UI and
-  `firestore.rules` both enforcing them.
+- Email/password and Google sign-in, protected and role-based routes.
+- Roles — `student`, `vendor`, `admin` — in `users/{uid}.role`, enforced by both
+  the UI and `firestore.rules`.
 - Shops and menus stored in Firestore, read live with `onSnapshot`.
-- Orders: place one order per shop, live status (Received → Preparing → Ready →
+- Orders: one order per shop, live status (Received → Preparing → Ready →
   Collected), cancel while Received.
-- Vendor dashboard: open/closed, incoming orders, menu manager.
+- Vendor dashboard: open/closed, incoming orders, menu manager, promo manager.
 - Admin page: approve shop applications, which also promotes the owner to
   `vendor` in the same batch.
-- Queue estimator (feature of 2417175) — described below.
+- Features: queue estimator (2417175), promotions (2412833), favourites
+  (2416229), order chat (2418497).
 
 PWA/offline install is **not** part of this milestone; it belongs to Weeks 11–12.
 
-## My feature: queue estimator (3)
+## The five shops
 
-**What the student can do.** Before walking to a shop, see “About 24 minutes” on
-the vendor card and a fuller estimate on the shop page: how many orders are
-ahead, how long one order takes, and when the vendor last synced.
+| Shop | Vendor id | Location | Hours |
+| --- | --- | --- | --- |
+| Kafe Mahallah Faruq | `2417175-kafe-faruq` | Mahallah Faruq, Block B | 7:00 am – 10:00 pm |
+| McDonald's | `2412833-mcdonalds` | Taman Melati, 53100 KL | 7:00 am – 11:00 pm |
+| Woodfire | `2416229-woodfire` | Student Mall, Level 1 | 9:00 am – 10:00 pm |
+| Hot Bird | `2417045-hot-bird` | The Exchange TRX | 10:00 am – 10:00 pm |
+| Nasi Ayam Gepuk T20 | `2418497-gepuk-t20` | Mahallah Ali Cafeteria | 11:00 am – 10:00 pm |
 
-**Data.** Three fields on the shop document, `vendors/{vendorId}`:
-
-| Field | Meaning | Default |
-| --- | --- | --- |
-| `prepMinutes` | minutes one order takes this shop | 8 |
-| `queueOpen` | orders the shop has not finished | 0 |
-| `queueUpdatedAt` | when the vendor last synced the count | – |
-
-**Estimate.** `queueOpen × prepMinutes`; with nobody waiting the estimate falls
-back to the cooking time itself (~8 min). Prices and data stay on the shop
-document, so no new collection is needed.
-
-**Rule.** Only that shop's vendor may change the three fields (admins may too).
-`firestore.rules` checks both types and ranges — `prepMinutes` is an integer
-1–60, `queueOpen` an integer 0–100 — and still refuses any change to
-`approved` or `ownerUid`. Students read the fields with the shop document;
-nobody else can write them.
-
-**Why the vendor writes `queueOpen`.** Firestore rules let a student read only
-their own orders, so a student cannot count the shop's queue. The vendor
-dashboard already subscribes to that shop's orders, so while it is open it
-copies the number of unfinished orders onto the shop document. This is the
-Spark-plan-friendly alternative to a Cloud Function, and it is the main
-limitation: if the vendor closes the dashboard the count stops updating.
-
-**Where the code is.**
-
-```
-src/features/queue/
-  queue.js            estimate + labels (pure functions, easy to test)
-  useQueueEstimate.js reads the shop fields, returns the estimate
-  QueueBadge.jsx      short badge on the vendor card
-  QueuePanel.jsx      full panel on the shop page
-  QueueSettings.jsx   vendor dashboard: prep time + live count sync
-```
-
-## My shop
-
-**Kafe Mahallah Faruq (2417175)** — Mahallah Faruq, Block B, 7:00 am–10:00 pm.
-Nine items across Rice, Noodles, Drinks and Snacks, all with the `2417175-`
-prefix so five shops never clash. Data: `public/api/vendors.json`; seed it into
-Firestore from `/seed` while signed in as an admin.
+Shop and menu data lives in `public/api/vendors.json`, keyed by matric so the
+five shops never clash. Seed it into Firestore from `/seed` while signed in as
+an admin.
 
 ## Running locally
 
@@ -121,7 +110,7 @@ First run:
 3. Each member must **own their shop**: in Firestore set that shop's `ownerUid`
    to the member's uid and keep `approved: true`. The seeded shops start with
    `ownerUid: null`, so without this step the member's `/dashboard` shows
-   “You do not own a shop yet”.
+   "You do not own a shop yet".
 
 ## Deploying the live URL
 
@@ -134,9 +123,9 @@ npm run build
 firebase deploy --only hosting,firestore:rules
 ```
 
-The live URL is `https://s3-lelaki-terakhir.web.app`. If Hosting has never been
-set up in this project, open Firebase console → **Hosting → Get started** once
-first.
+The live URL is `https://s3-lelaki-terakhir.web.app`. Deploying is **manual** —
+nothing auto-deploys on push or merge. If Hosting has never been set up in this
+project, open Firebase console → **Hosting → Get started** once first.
 
 ## Contributing (group workflow)
 
@@ -146,4 +135,5 @@ first.
 3. Put your feature in `src/features/<name>/` and start every file with the
    feature name and your matric.
 4. Commit as yourself with your matric: `[2417175] Queue: add estimator`.
-5. Push and open a pull request; a groupmate reviews and merges.
+5. Push the branch and open a pull request targeting `main` — never push
+   directly to `main`, and a groupmate reviews before it is merged.

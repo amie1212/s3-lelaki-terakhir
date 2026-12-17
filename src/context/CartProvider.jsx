@@ -12,7 +12,9 @@ export function CartProvider({ children }) {
       const existing = prevCart.find((line) => line.item.id === item.id)
       if (existing) {
         return prevCart.map((line) =>
-          line.item.id === item.id ? { ...line, qty: line.qty + 1 } : line
+          line.item.id === item.id
+            ? { ...line, qty: line.qty + 1, item: { ...line.item, ...item } }
+            : line
         )
       }
       return [...prevCart, { item, qty: 1 }]

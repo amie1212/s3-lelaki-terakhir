@@ -19,7 +19,7 @@ function validate(values) {
   return errors
 }
 
-function CheckoutForm({ defaultName = '', onPlaceOrder }) {
+function CheckoutForm({ defaultName = '', busy = false, onPlaceOrder }) {
   const [values, setValues] = useState({ name: defaultName, mahallah: '', pickupTime: '' })
   const [errors, setErrors] = useState({})
 
@@ -31,6 +31,7 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
 
   function handleSubmit(event) {
     event.preventDefault() // stop the page reloading
+    if (busy) return
     const found = validate(values)
     setErrors(found)
     if (Object.keys(found).length === 0) {
@@ -78,8 +79,8 @@ function CheckoutForm({ defaultName = '', onPlaceOrder }) {
       />
       {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
 
-      <button type="submit" className="btn">
-        Place order
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? 'Placing order…' : 'Place order'}
       </button>
     </form>
   )

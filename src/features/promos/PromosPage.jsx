@@ -10,6 +10,7 @@ function PromosPage() {
   const { role } = useAuth()
   const { promos, loading, error } = usePromos()
   const [selected, setSelected] = useState(null)
+  const activeSelected = selected ? (promos.find((p) => p.id === selected.id) ?? null) : null
 
   function handleSelect(promo) {
     setSelected(promo)
@@ -27,15 +28,15 @@ function PromosPage() {
         )}
       </div>
 
-      {selected && (
+      {activeSelected && (
         <div className="card" style={{ marginBottom: '1rem' }}>
           <p className="cart-name">
-            Code <strong>{selected.code}</strong> ({selected.discountPercent}% off) ready for{' '}
-            {selected.vendorName}!
+            Code <strong>{activeSelected.code}</strong> ({activeSelected.discountPercent}% off) ready
+            for {activeSelected.vendorName}!
           </p>
           <p className="muted">
             Paste it at checkout or{' '}
-            <Link to={`/vendor/${selected.vendorId}`}>browse {selected.vendorName}</Link>.
+            <Link to={`/vendor/${activeSelected.vendorId}`}>browse {activeSelected.vendorName}</Link>.
           </p>
         </div>
       )}
@@ -46,7 +47,8 @@ function PromosPage() {
         <PromoList
           promos={promos}
           onSelect={handleSelect}
-          selectedCode={selected?.code}
+          selectedId={activeSelected?.id}
+          selectedCode={activeSelected?.code}
         />
       )}
     </section>

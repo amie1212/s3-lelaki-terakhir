@@ -10,6 +10,13 @@ service cloud.firestore {
     function vendorOwner(vendorId) {
       return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
     }
+    function vendorExists(vendorId) {
+      return vendorId is string
+        && exists(/databases/$(database)/documents/vendors/$(vendorId));
+    }
+    function vendorData(vendorId) {
+      return get(/databases/$(database)/documents/vendors/$(vendorId)).data;
+    }
 
     // 2417175: queue estimator — the shop's vendor (or an admin) writes these
     // fields; values must be whole numbers inside a sensible range.
@@ -43,7 +50,9 @@ service cloud.firestore {
     }
 
     match /vendors/{vendorId} {
-      allow read: if resource.data.approved == true || isAdmin()
+      allow get: if resource == null || resource.data.approved == true || isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if resource.data.approved == true || isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.approved == false);
@@ -55,10 +64,12 @@ service cloud.firestore {
 
       match /menu/{itemId} {
         // Menus are readable for approved shops only (plus the shop's owner
-        // and admins); unapproved menus stay private.
-        allow read: if get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
-          || isAdmin()
-          || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+        // and admins); unapproved menus stay private. Guard with exists() so a
+        // missing parent vendor does not trigger a rules evaluation error.
+        allow read: if isAdmin()
+          || (exists(/databases/$(database)/documents/vendors/$(vendorId))
+            && (get(/databases/$(database)/documents/vendors/$(vendorId)).data.approved == true
+              || (signedIn() && vendorOwner(vendorId) == request.auth.uid)));
         allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
       }
     }
@@ -74,7 +85,10 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'Received'
-        && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId)
+        && vendorExists(request.resource.data.vendorId)
+        && vendorData(request.resource.data.vendorId).get('approved', false) == true
+        && vendorData(request.resource.data.vendorId).get('isOpen', true) != false
+        && request.resource.data.vendorOwnerUid == vendorData(request.resource.data.vendorId).get('ownerUid', null)
         && request.resource.data.total is number
         && request.resource.data.total > 0
         && request.resource.data.items is list
@@ -100,8 +114,10 @@ service cloud.firestore {
     match /promos/{promoId} {
       allow read: if signedIn();
       allow create: if signedIn()
+        && vendorExists(request.resource.data.vendorId)
+        && vendorData(request.resource.data.vendorId).get('approved', false) == true
+        && vendorData(request.resource.data.vendorId).get('ownerUid', null) == request.auth.uid
         && request.resource.data.vendorId is string
-        && vendorOwner(request.resource.data.vendorId) == request.auth.uid
         && request.resource.data.vendorOwnerUid == request.auth.uid
         && request.resource.data.vendorName is string
         && request.resource.data.code is string

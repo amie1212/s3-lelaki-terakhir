@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -26,34 +27,82 @@ export async function placeOrders(user, cart, details, promo = null) {
     byVendor.set(line.item.vendorId, [...lines, line])
   }
 
+  // Live validation: read the current vendor and menu docs so a stale cart
+  // cannot order from a removed shop, a closed shop, or a sold-out item.
   const batch = writeBatch(db)
   for (const [vendorId, lines] of byVendor) {
-  const ref = doc(collection(db, 'orders')) // new document, auto id
-  const subtotal = lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0)
-  const promoApplies = promo && promo.vendorId === vendorId
-  const discount = promoApplies ? calculateDiscount(subtotal, promo.discountPercent) : 0
-  const orderTotal = Math.round((subtotal - discount) * 100) / 100
-  batch.set(ref, {
-    studentUid: user.uid,
-    studentName: details.name,
-    mahallah: details.mahallah,
-    pickupTime: details.pickupTime,
-    vendorId,
-    vendorName: lines[0].item.vendorName,
-    vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
-    items: lines.map(({ item, qty }) => ({
-      itemId: item.id,
-      name: item.name,
-      price: item.price,
-      qty,
-    })),
-    promoCode: promoApplies ? promo.code : null,
-    discount,
-    total: orderTotal,
-    status: 'Received',
-    createdAt: serverTimestamp(),
-  })
-}
+    const vendorSnap = await getDoc(doc(db, 'vendors', vendorId))
+    if (!vendorSnap.exists()) {
+      throw new Error('That shop is no longer available.')
+    }
+    const vendor = vendorSnap.data()
+    if (vendor.approved !== true) {
+      throw new Error('That shop is no longer available.')
+    }
+    if (vendor.isOpen === false) {
+      throw new Error(`${vendor.name || 'That shop'} is closed right now.`)
+    }
+
+    const resolvedLines = await Promise.all(
+      lines.map(async (line) => {
+        const itemSnap = await getDoc(doc(db, 'vendors', vendorId, 'menu', line.item.id))
+        if (!itemSnap.exists()) {
+          throw new Error(`"${line.item.name}" is no longer on the menu.`)
+        }
+        const liveItem = itemSnap.data()
+        if (liveItem.available === false) {
+          throw new Error(`"${liveItem.name || line.item.name}" is sold out right now.`)
+        }
+        const price = Number(liveItem.price)
+        if (!Number.isFinite(price) || price <= 0) {
+          throw new Error(`"${liveItem.name || line.item.name}" has no valid price right now.`)
+        }
+        return { ...line, item: { ...line.item, ...liveItem, price } }
+      }),
+    )
+
+    const ref = doc(collection(db, 'orders')) // new document, auto id
+    const subtotal = resolvedLines.reduce((sum, { item, qty }) => sum + item.price * qty, 0)
+
+    // Live-validate the promo so a stale/inactive code cannot be applied.
+    let livePromo = null
+    if (promo && promo.vendorId === vendorId) {
+      const promoSnap = await getDoc(doc(db, 'promos', promo.id))
+      if (!promoSnap.exists()) {
+        throw new Error(`Promo code "${promo.code}" is no longer active.`)
+      }
+      livePromo = promoSnap.data()
+      if (livePromo.active !== true || livePromo.vendorId !== vendorId) {
+        throw new Error(`Promo code "${promo.code}" is no longer active.`)
+      }
+    }
+
+    const discount = livePromo ? calculateDiscount(subtotal, livePromo.discountPercent) : 0
+    const orderTotal = Math.round((subtotal - discount) * 100) / 100
+    if (orderTotal <= 0) {
+      throw new Error('Order total must be more than RM 0.')
+    }
+    batch.set(ref, {
+      studentUid: user.uid,
+      studentName: details.name,
+      mahallah: details.mahallah,
+      pickupTime: details.pickupTime,
+      vendorId,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+      items: resolvedLines.map(({ item, qty }) => ({
+        itemId: item.id,
+        name: item.name,
+        price: item.price,
+        qty,
+      })),
+      promoCode: livePromo ? livePromo.code : null,
+      discount,
+      total: orderTotal,
+      status: 'Received',
+      createdAt: serverTimestamp(),
+    })
+  }
   await batch.commit()
 }
 

@@ -36,16 +36,18 @@ function App() {
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="favourites" element={<FavouritesPage />} />
                 <Route path="promos" element={<PromosPage />} />
-                <Route path="become-vendor" element={<BecomeVendorPage />} />
               </Route>
 
               {/* Role-based pages: UI only, firestore.rules does the real check */}
               <Route element={<RoleRoute roles={['vendor']} />}>
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
+              <Route element={<RoleRoute roles={['student']} />}>
+                <Route path="become-vendor" element={<BecomeVendorPage />} />
+              </Route>
               <Route element={<RoleRoute roles={['admin']} />}>
                 <Route path="admin" element={<AdminPage />} />
-                {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
+                <Route path="seed" element={<SeedPage />} />
               </Route>
 
               <Route path="*" element={<NotFoundPage />} />

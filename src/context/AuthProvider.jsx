@@ -20,9 +20,13 @@ export function AuthProvider({ children }) {
 
   // Listen, don't ask: runs once on load and on every sign-in / sign-out.
   useEffect(() => {
+    let cancelled = false
+    let seq = 0
     let stopProfile = () => {}
     const stopAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      const mySeq = ++seq
       stopProfile()
+      stopProfile = () => {}
       setUser(firebaseUser)
       if (!firebaseUser) {
         setProfile(null)
@@ -39,16 +43,25 @@ export function AuthProvider({ children }) {
           console.error(err)
         }
       }
+      if (cancelled || mySeq !== seq) return
       stopProfile = subscribeToProfile(
         firebaseUser.uid,
         (p) => {
+          if (cancelled || mySeq !== seq) return
           setProfile(p)
+          if (!(p === null && registeringRef.current)) {
+            setLoading(false)
+          }
+        },
+        () => {
+          if (cancelled || mySeq !== seq) return
           setLoading(false)
         },
-        () => setLoading(false),
       )
     })
     return () => {
+      cancelled = true
+      seq += 1
       stopAuth()
       stopProfile()
     } // two listeners, two cleanups
@@ -60,9 +73,10 @@ export function AuthProvider({ children }) {
       const credential = await createUserWithEmailAndPassword(auth, email, password)
       await updateProfile(credential.user, { displayName: name })
       await ensureUserProfile(credential.user, name)
-      setUser({ ...credential.user, displayName: name }) // show the name at once
+      setProfile((prev) => prev ?? { name, email, role: 'student' })
     } finally {
       registeringRef.current = false
+      setLoading(false)
     }
   }
 
