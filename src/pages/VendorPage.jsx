@@ -4,6 +4,8 @@ import { useAuth } from '../hooks/useAuth.js'
 import MenuList from '../components/MenuList.jsx'
 import QueuePanel from '../features/queue/QueuePanel.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
+// Feature: ratings · 2417045
+import VendorReviews from '../features/ratings/VendorReviews.jsx'
 
 function VendorPage() {
   const { id } = useParams()
@@ -58,6 +60,8 @@ function VendorPage() {
         </p>
       )}
       <MenuList items={items} shopClosed={shopClosed} />
+      {/* Feature: ratings · 2417045 */}
+      <VendorReviews vendor={vendor} />
     </section>
   )
 }

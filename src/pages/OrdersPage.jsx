@@ -52,6 +52,16 @@ function OrdersPage() {
             <p className="price">RM {order.total.toFixed(2)}</p>
             <OrderStatus status={order.status} />
             {order.status === 'Received' && <OrderActions order={order} />}
+            {/* Feature: ratings · 2417045 */}
+            {order.status === 'Collected' && (
+              <Link
+                to={`/vendor/${order.vendorId}#reviews`}
+                className="btn btn-small rating-link"
+              >
+                Rate / Edit Review
+              </Link>
+            )}
+            {/* --- */}
                         <OrderChat order={order} />
           </li>
         ))}
