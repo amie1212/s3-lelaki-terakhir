@@ -47,7 +47,7 @@ function App() {
               </Route>
               <Route element={<RoleRoute roles={['admin']} />}>
                 <Route path="admin" element={<AdminPage />} />
-                {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
+                <Route path="seed" element={<SeedPage />} />
               </Route>
 
               <Route path="*" element={<NotFoundPage />} />
