@@ -1,5 +1,6 @@
 // Feature: ratings · 2417045
 // Owner: 2417045
+
 import {
   collection,
   deleteDoc,
@@ -21,7 +22,6 @@ function reviewDoc(vendorId, uid) {
   return doc(db, 'vendors', vendorId, 'reviews', uid)
 }
 
-// Read: live list of one vendor's reviews, newest first. Returns unsubscribe.
 export function subscribeToReviews(vendorId, onData, onError) {
   return onSnapshot(
     reviewsCol(vendorId),
@@ -34,7 +34,6 @@ export function subscribeToReviews(vendorId, onData, onError) {
   )
 }
 
-// Create: save a user's first review at vendors/{vendorId}/reviews/{uid}.
 export function createReview(vendorId, { studentUid, studentName, rating, comment = '' }) {
   const stars = Number(rating)
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
@@ -50,7 +49,6 @@ export function createReview(vendorId, { studentUid, studentName, rating, commen
   })
 }
 
-// Update: edit the user's existing review without overwriting createdAt.
 export function updateReview(vendorId, studentUid, { studentName, rating, comment = '' }) {
   const stars = Number(rating)
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
@@ -64,7 +62,6 @@ export function updateReview(vendorId, studentUid, { studentName, rating, commen
   })
 }
 
-// Delete: permanently remove the user's own review.
 export function deleteReview(vendorId, studentUid) {
   return deleteDoc(reviewDoc(vendorId, studentUid))
 }

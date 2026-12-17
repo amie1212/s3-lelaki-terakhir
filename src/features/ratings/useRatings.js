@@ -1,9 +1,9 @@
 // Feature: ratings · 2417045
 // Owner: 2417045
+
 import { useEffect, useState } from 'react'
 import { getAverageRating, subscribeToReviews } from './ratings.js'
 
-// Live subscription to one vendor's reviews with automatic cleanup.
 export function useRatings(vendorId) {
   const [state, setState] = useState({ vendorId: null, reviews: [], error: null })
 

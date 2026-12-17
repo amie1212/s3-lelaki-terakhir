@@ -188,3 +188,15 @@ I changed it to fetch the live menu document first and use that data.
 **What I kept, changed or rejected, and why:** I kept all promotion-related files inside `src/features/promos/` to keep the code organised. I used the `usePromos` hook to retrieve real-time promotion data, `PromoList` to display promotions, `PromoManager` for vendors to manage promotions, and `PromosPage` and `PromoInput` for students to view and apply promotions. I created each file and made each commit myself in small steps to better understand the code.
 
 **One thing the AI got wrong and how I fixed it:** When creating the `.env.local` file using PowerShell, the file was saved with an extra hidden character (UTF-8 BOM) before the Firebase API key. This caused an `auth/invalid-api-key` error when starting the app. I fixed it by saving the file as UTF-8 without BOM and restarting the development server using `npm run dev`.
+
+## Week 11 — 2417045: Cleanup and Ratings Feature Implementation
+
+- Tool(s): Google Gemini
+
+- What I asked for: Previously on my personal CampusEats project, I have the special feature fields for some menu items (which is `special` and `specialEndsAt`) and I also have a `photoUrl` field for all items. Since it's different from the rest of my teammates, I removed them all, and I asked Gemini to do it for me to save my time. I also asked Gemini to give me a rough idea of how I can implement my selected feature which is the Ratings and Reviews.
+
+- What I kept, changed or rejected, and why: I kept the final version of my shop's menu items' details since it did successfully remove the special feature fields and `photoUrl` as I requested. I actually rejected the whole response for the Ratings and Reviews idea since it's version is overcomplicated and over-engineered to some extent. It uses popup windows, with lots of rules to implement, both in `firestore.rules` and also the implementation of the feature, and not to mention that the addition in ![CSS][css] `index.css` is too much (800+ lines of codes).
+
+- One thing the AI got wrong and how I fixed it: Like I mentioned earlier, Gemini overcomplicated the first concept and so I asked it to remove everything. Somehow, instead of clearing them, it created 7 empty 0-byte files instead, so I had to delete the leftover empty files myself. I made sure everything's normal again by running `npm run lint` and `npm run build`, which helps ensure everything stayed clean again.
+
+[css]: https://cdn.simpleicons.org/css?size=16
