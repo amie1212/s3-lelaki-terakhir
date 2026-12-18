@@ -1,8 +1,8 @@
 // Feature: ratings · 2417045
 // Owner: 2417045
+
 import { useRatings } from './useRatings.js'
 
-// Compact average rating pill shown in the top-right corner of VendorCard.
 function RatingBadge({ vendorId }) {
   const { average, count, loading } = useRatings(vendorId)
   if (loading) return null

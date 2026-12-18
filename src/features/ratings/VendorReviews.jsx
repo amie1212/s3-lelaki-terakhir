@@ -1,5 +1,6 @@
 // Feature: ratings · 2417045
 // Owner: 2417045
+
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useMyOrders } from '../../hooks/useMyOrders.js'
@@ -92,7 +93,6 @@ function ReviewForm({ vendorId, user, profile, existing }) {
   )
 }
 
-// Public ratings & reviews section rendered directly below the menu on VendorPage.
 function VendorReviews({ vendor }) {
   const { user, profile } = useAuth()
   const { orders } = useMyOrders()

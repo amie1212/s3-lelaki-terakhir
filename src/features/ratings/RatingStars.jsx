@@ -1,10 +1,10 @@
 // Feature: ratings · 2417045
 // Owner: 2417045
+
 import { useState } from 'react'
 
 const STARS = [1, 2, 3, 4, 5]
 
-// Displays 5 stars, or lets the user pick 1–5 stars when onChange is passed.
 function RatingStars({ value = 0, onChange = null, disabled = false }) {
   const [hover, setHover] = useState(0)
 
