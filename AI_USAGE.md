@@ -141,9 +141,9 @@ One thing the AI got wrong and how I fixed it: It had left the menu
 subcollection readable by anyone; the status guide flagged it, so I replaced it
 with `approved == true` and explained why in a comment.
 
-## Week 10 — 2416229: shop data and favourites feature
+## Week 10 — 2416229: favourites feature
 
-Tool(s): gemini
+Tool(s): Google gemini
 
 What I asked for (2416229): I ask how to build Feature 9 (Favourites) with specific description on how i want it to be and ask it to guide me step by step to build Firestore persistence, security rules and a
 `/favourites` reorder page.
