@@ -32,7 +32,7 @@ export function subscribeToPromos(vendorId, onData, onError) {
   )
 }
 
-// Create: vendor adds a new promo code for their shop.
+// Create: allow vendor to add their new promo code to their shop. 
 export function createPromo({ vendorId, vendorName, vendorOwnerUid, code, discountPercent }) {
   return addDoc(promosRef, {
     vendorId,
