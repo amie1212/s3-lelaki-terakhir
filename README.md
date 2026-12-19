@@ -14,7 +14,7 @@ Section 3 · **s3-lelaki-terakhir**
 | 2412833 | Muhammad Arfan bin Abu Razim | Member | McDonald's | 10 · Promotions |
 | 2416229 | Mikhaiel | Member | Woodfire | 9 · Favourites |
 | 2417045 | Irfan | Member | Hot Bird | 7 · Ratings and reviews |
-| 2418497 | Ahmad Fawwaz | Member | Nasi Ayam Gepuk T20 | Order chat |
+| 2418497 | Ahmad Fawwaz | Member | Nasi Ayam Gepuk T20 |11. Order chat |
 
 ## What each member did
 

@@ -200,3 +200,14 @@ I changed it to fetch the live menu document first and use that data.
 - One thing the AI got wrong and how I fixed it: Like I mentioned earlier, Gemini overcomplicated the first concept and so I asked it to remove everything. Somehow, instead of clearing them, it created 7 empty 0-byte files instead, so I had to delete the leftover empty files myself. I made sure everything's normal again by running `npm run lint` and `npm run build`, which helps ensure everything stayed clean again.
 
 [css]: https://cdn.simpleicons.org/css?size=16
+
+## Week 11 — 2418497: shop data and order chat feature
+
+- Tool(s): Claude 
+
+- What I asked for (2418497): 
+When i tried run the project, it shows error. So i asked for possible ways to fix them. I asked the AI to help me explain and guide me step by step to create feature 11 which is the chatbox where student and vendors can chat via the orders. Then,  I added my Nasi Ayam Gepuk T20 shop by myself. I asked the AI also for guiding me to perform the firestore rules, how to check if what ive done is correct or not.
+
+- What I kept, changed or rejected, and why: I kept the feature chatbox in its own folder, src/features/order-chat/. It has several files that plays their own functions such as useOrderChat.js for hook. I added a Chat button for student and vendors order's page. I I kept the security rule as it was. Only the order's studentUid or vendorOwnerUid can read or send messages. The text message only up to 500 and it is cannot be deleted. The one change I made was where the rule goes. I move the block of messages at the bottom of the order. So my part is easy to find. 
+
+- One thing the AI got wrong and how I fixed it: When the Rules Playground denied my rule, the AI first guessed that i had type the error ID or path location. I deleted the duplicate lines and check that my block was the only thing added. After that, the Playground allowed the order's student and denied a random UID.
