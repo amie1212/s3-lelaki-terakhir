@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { placeOrders } from '../services/orders.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
@@ -12,6 +13,7 @@ import { usePromos } from '../features/promos/usePromos.js'
 function CartPage() {
   const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
   const { user, profile } = useAuth()
+  const online = useOnlineStatus()
   const { promos, error: promosError } = usePromos()
   const [appliedPromo, setAppliedPromo] = useState(null)
   const [error, setError] = useState('')
@@ -61,6 +63,16 @@ function CartPage() {
     if (submitting) return
     setError('')
     setSubmitting(true)
+    if (!online) {
+      placeOrders(user, cart, details, activePromo, { offline: true }).catch((err) =>
+        console.error('Order not synced:', err),
+      )
+      setAppliedPromo(null)
+      clearCart()
+      setSubmitting(false)
+      navigate('/orders')
+      return
+    }
     try {
       await placeOrders(user, cart, details, activePromo)
       setAppliedPromo(null)

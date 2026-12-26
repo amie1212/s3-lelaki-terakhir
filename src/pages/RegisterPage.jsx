@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../authErrors.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 function RegisterPage() {
   const { register } = useAuth()
+  const online = useOnlineStatus()
   const navigate = useNavigate()
   const location = useLocation()
   const goTo = location.state?.from ?? '/' // where the guest was going
@@ -17,6 +19,7 @@ function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (!online) return
     setError('')
     if (name.trim().length < 3) {
       setError('Enter your name (at least 3 characters).')
@@ -72,7 +75,13 @@ function RegisterPage() {
           </p>
         )}
 
-        <button type="submit" className="btn" disabled={busy}>
+        {!online && (
+          <p className="field-error" role="alert">
+            You need a connection to register.
+          </p>
+        )}
+
+        <button type="submit" className="btn" disabled={busy || !online}>
           {busy ? 'Creating…' : 'Register'}
         </button>
 
