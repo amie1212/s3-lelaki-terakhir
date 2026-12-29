@@ -211,3 +211,25 @@ When i tried run the project, it shows error. So i asked for possible ways to fi
 - What I kept, changed or rejected, and why: I kept the feature chatbox in its own folder, src/features/order-chat/. It has several files that plays their own functions such as useOrderChat.js for hook. I added a Chat button for student and vendors order's page. I I kept the security rule as it was. Only the order's studentUid or vendorOwnerUid can read or send messages. The text message only up to 500 and it is cannot be deleted. The one change I made was where the rule goes. I move the block of messages at the bottom of the order. So my part is easy to find. 
 
 - One thing the AI got wrong and how I fixed it: When the Rules Playground denied my rule, the AI first guessed that i had type the error ID or path location. I deleted the duplicate lines and check that my block was the only thing added. After that, the Playground allowed the order's student and denied a random UID.
+
+## Week 12 — 2417175: v1.1 PWA setup and queue estimator offline caching
+
+Tool(s): OpenBot (Samad planner and Samsuri coding agent)
+
+What I asked for (2417175): Plan the v1.1 PWA foundation (`pwa-setup`) and the
+Queue estimator offline caching route (`pwa-2417175`), including Workbox runtime
+caching for `/data/queue.json`, Firestore persistent cache, offline banners,
+non-blocking offline writes, and README offline documentation.
+
+What I kept, changed or rejected, and why: Kept two separate stacked branches
+(`pwa-setup` targeting `main` with all 5 member comment slots in
+`vite.config.js`, and `pwa-2417175` targeting `pwa-setup`) so Part A and Part B
+review cleanly. Chose Option A (`StaleWhileRevalidate`, `cacheName: 'queue-data'`)
+for fixed wait-time tips in `public/data/queue.json`. Kept Firestore writes
+non-awaiting when offline so `CartPage` and `QueueSettings` never hang.
+
+One thing the AI got wrong and how I fixed it: The course starter
+`setup-lead/vite.config.js` only included 4 member comment slots instead of 5
+for our 5-person group, and `CartPage` / `QueueSettings` awaited Firestore
+writes which would stall offline; the plan added the 5th slot, skipped live
+`getDoc` checks offline in `placeOrders`, and removed `await` on offline writes.

@@ -67,6 +67,8 @@ Section 3 · **s3-lelaki-terakhir**
 | /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead (2417175) |
 | Menu photos | menu-images | CacheFirst | Setup lead (2417175) |
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2417175) |
+| Queue estimator tips (`/data/queue.json`) | queue-data | StaleWhileRevalidate | 2417175 |
+| Queue estimator screen (`QueuePanel` & `QueueSettings`) | Firestore cache | Saved copy shown, cooking-time & queue updates queued (`Waiting to send`) | 2417175 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## The five shops
