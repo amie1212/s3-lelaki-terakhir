@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { authErrorMessage } from '../authErrors.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
 function LoginPage() {
   const { login, loginWithGoogle } = useAuth()
+  const online = useOnlineStatus()
   const navigate = useNavigate()
   const location = useLocation()
   const goTo = location.state?.from ?? '/' // where the guest was going
@@ -16,6 +18,7 @@ function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (!online) return
     setError('')
     setBusy(true)
     try {
@@ -29,6 +32,7 @@ function LoginPage() {
   }
 
   async function handleGoogle() {
+    if (!online) return
     if (busy) return
     setError('')
     setBusy(true)
@@ -71,11 +75,17 @@ function LoginPage() {
           </p>
         )}
 
-        <button type="submit" className="btn" disabled={busy}>
+        {!online && (
+          <p className="field-error" role="alert">
+            You need a connection to log in.
+          </p>
+        )}
+
+        <button type="submit" className="btn" disabled={busy || !online}>
           {busy ? 'Logging in…' : 'Log in'}
         </button>
 
-        <button type="button" className="btn btn-outline" onClick={handleGoogle} disabled={busy}>
+        <button type="button" className="btn btn-outline" onClick={handleGoogle} disabled={busy || !online}>
           Continue with Google
         </button>
 

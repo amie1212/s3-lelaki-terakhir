@@ -5,7 +5,7 @@ import OrderActions from '../components/OrderActions.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import OrderChat from '../features/order-chat/OrderChat.jsx'
 function OrdersPage() {
-  const { orders, loading, error } = useMyOrders()
+  const { orders, loading, error, fromCache } = useMyOrders()
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
@@ -36,6 +36,7 @@ function OrdersPage() {
     <div>
       <h2 className="section-title">My orders</h2>
       <p className="muted">Status updates appear here live.</p>
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
       <ul className="order-list">
         {orders.map((order) => (
           <li key={order.id} className="card">
@@ -51,6 +52,11 @@ function OrdersPage() {
             </p>
             <p className="price">RM {order.total.toFixed(2)}</p>
             <OrderStatus status={order.status} />
+            {order.pending && (
+              <p className="pending-note">
+                Waiting to send: it will go automatically when you are online.
+              </p>
+            )}
             {order.status === 'Received' && <OrderActions order={order} />}
             {/* Feature: ratings · 2417045 */}
             {order.status === 'Collected' && (

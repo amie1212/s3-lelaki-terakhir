@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useVendors } from '../hooks/useVendors.js'
 import { useSpecials } from '../hooks/useSpecials.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import VendorCard from '../components/VendorCard.jsx'
 import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
@@ -10,8 +11,12 @@ function HomePage() {
   const { vendors, loading, error, reload } = useVendors()
   const { user, profile } = useAuth()
   const { specials } = useSpecials(vendors)
+  const online = useOnlineStatus()
 
   if (loading) return <Loading />
+  if (!online && vendors.length === 0) {
+    return <p className="muted">Connect once to download the menus.</p>
+  }
   if (error) return <ErrorMessage message={error} onRetry={reload} />
 
   const displayName = profile?.name || user?.displayName || user?.email || ''

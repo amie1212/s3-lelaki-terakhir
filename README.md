@@ -55,9 +55,19 @@ Section 3 · **s3-lelaki-terakhir**
 - Admin page: approve shop applications, which also promotes the owner to
   `vendor` in the same batch.
 - Features: queue estimator (2417175), promotions (2412833), favourites
-  (2416229), order chat (2418497).
+  (2416229), ratings and reviews (2417045), order chat (2418497).
 
-PWA/offline install is **not** part of this milestone; it belongs to Weeks 11–12.
+
+## Offline behaviour (v1.1)
+
+| What | Handled by | Strategy / behaviour | Owner |
+|---|---|---|---|
+| App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead (2417175) |
+| Page URLs (/vendor/:id, /orders) | navigateFallback | index.html | Setup lead (2417175) |
+| /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead (2417175) |
+| Menu photos | menu-images | CacheFirst | Setup lead (2417175) |
+| Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2417175) |
+<!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## The five shops
 
