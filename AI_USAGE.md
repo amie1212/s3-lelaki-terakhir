@@ -199,8 +199,6 @@ I changed it to fetch the live menu document first and use that data.
 
 - One thing the AI got wrong and how I fixed it: Like I mentioned earlier, Gemini overcomplicated the first concept and so I asked it to remove everything. Somehow, instead of clearing them, it created 7 empty 0-byte files instead, so I had to delete the leftover empty files myself. I made sure everything's normal again by running `npm run lint` and `npm run build`, which helps ensure everything stayed clean again.
 
-[css]: https://cdn.simpleicons.org/css?size=16
-
 ## Week 11 — 2418497: shop data and order chat feature
 
 - Tool(s): Claude 
@@ -211,3 +209,19 @@ When i tried run the project, it shows error. So i asked for possible ways to fi
 - What I kept, changed or rejected, and why: I kept the feature chatbox in its own folder, src/features/order-chat/. It has several files that plays their own functions such as useOrderChat.js for hook. I added a Chat button for student and vendors order's page. I I kept the security rule as it was. Only the order's studentUid or vendorOwnerUid can read or send messages. The text message only up to 500 and it is cannot be deleted. The one change I made was where the rule goes. I move the block of messages at the bottom of the order. So my part is easy to find. 
 
 - One thing the AI got wrong and how I fixed it: When the Rules Playground denied my rule, the AI first guessed that i had type the error ID or path location. I deleted the duplicate lines and check that my block was the only thing added. After that, the Playground allowed the order's student and denied a random UID.
+
+## Week 13 - 2417045: Ratings PWA caching and offline support
+
+Tool(s): Google Antigravity
+
+What I asked for: For this update (PWA v1.1), I mostly just followed Part B of the guide (![PDF][pdf] `GP_PWA_v1.1_Guide.pdf`) on my own since the guide already uses ratings as the example throughout. I only used Gemini for small suggestions, like where do I place the quick review tags in ![React][react] `VendorReviews.jsx`, double-checking my ![JS][js] `vite.config.js` slot, and asking why `npm run build` gave a missing `vite-plugin-pwa` error before I realised I hadn't run `npm install` after pulling `main`.
+
+What I kept, changed or rejected, and why: I stuck closely to the guide for the main setup (Option A with ![JSON][json] `public/data/ratings.json`, `StaleWhileRevalidate` cached under `ratings-data`, and `includeMetadataChanges: true` in ![JS][js] `ratings.js`). From Antigravity's suggestions, I kept a couple of small things like the `cancelled` flag in ![JS][js] `useRatingTags.js` and keeping `writeError` in `VendorReviews` so a rejected offline write still shows an error after reconnecting. I skipped the extra UI tweaks it suggested because I wanted to keep the code simple and stick to what Part B actually needs.
+
+One thing the AI got wrong and how I fixed it: At first, Gemini missed that my old `?? 0` fallback when sorting reviews by `createdAt` in ![JS][js] `ratings.js` doesn't work well offline. Since a queued review has no server timestamp yet, it would drop to the bottom of the list instead of appearing at the top. After checking how it behaved in `npm run preview`, I changed the fallback to `Date.now()` and made sure the submit handler doesn't `await` the Firestore write, so the queued review appears right away with the `Waiting to send` note.
+
+[css]: https://cdn.simpleicons.org/css?size=16
+[react]: https://cdn.simpleicons.org/react?size=16
+[js]: https://cdn.simpleicons.org/javascript?size=16
+[pdf]: https://api.iconify.design/material-icon-theme/pdf.svg?height=16
+[json]: https://api.iconify.design/material-icon-theme/json.svg?height=16
