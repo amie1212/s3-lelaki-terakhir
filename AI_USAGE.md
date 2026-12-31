@@ -199,8 +199,6 @@ I changed it to fetch the live menu document first and use that data.
 
 - One thing the AI got wrong and how I fixed it: Like I mentioned earlier, Gemini overcomplicated the first concept and so I asked it to remove everything. Somehow, instead of clearing them, it created 7 empty 0-byte files instead, so I had to delete the leftover empty files myself. I made sure everything's normal again by running `npm run lint` and `npm run build`, which helps ensure everything stayed clean again.
 
-[css]: https://cdn.simpleicons.org/css?size=16
-
 ## Week 11 — 2418497: shop data and order chat feature
 
 - Tool(s): Claude 
@@ -233,3 +231,29 @@ One thing the AI got wrong and how I fixed it: The course starter
 for our 5-person group, and `CartPage` / `QueueSettings` awaited Firestore
 writes which would stall offline; the plan added the 5th slot, skipped live
 `getDoc` checks offline in `placeOrders`, and removed `await` on offline writes.
+
+## Week 13 - 2417045: Ratings PWA caching and offline support
+
+Tool(s): Google Antigravity
+
+What I asked for: For this update (PWA v1.1), I mostly just followed Part B of the guide (![PDF][pdf] `GP_PWA_v1.1_Guide.pdf`) on my own since the guide already uses ratings as the example throughout. I only used Gemini for small suggestions, like where do I place the quick review tags in ![React][react] `VendorReviews.jsx`, double-checking my ![JS][js] `vite.config.js` slot, and asking why `npm run build` gave a missing `vite-plugin-pwa` error before I realised I hadn't run `npm install` after pulling `main`.
+
+What I kept, changed or rejected, and why: I stuck closely to the guide for the main setup (Option A with ![JSON][json] `public/data/ratings.json`, `StaleWhileRevalidate` cached under `ratings-data`, and `includeMetadataChanges: true` in ![JS][js] `ratings.js`). From Antigravity's suggestions, I kept a couple of small things like the `cancelled` flag in ![JS][js] `useRatingTags.js` and keeping `writeError` in `VendorReviews` so a rejected offline write still shows an error after reconnecting. I skipped the extra UI tweaks it suggested because I wanted to keep the code simple and stick to what Part B actually needs.
+
+One thing the AI got wrong and how I fixed it: At first, Gemini missed that my old `?? 0` fallback when sorting reviews by `createdAt` in ![JS][js] `ratings.js` doesn't work well offline. Since a queued review has no server timestamp yet, it would drop to the bottom of the list instead of appearing at the top. After checking how it behaved in `npm run preview`, I changed the fallback to `Date.now()` and made sure the submit handler doesn't `await` the Firestore write, so the queued review appears right away with the `Waiting to send` note.
+
+[css]: https://cdn.simpleicons.org/css?size=16
+[react]: https://cdn.simpleicons.org/react?size=16
+[js]: https://cdn.simpleicons.org/javascript?size=16
+[pdf]: https://api.iconify.design/material-icon-theme/pdf.svg?height=16
+[json]: https://api.iconify.design/material-icon-theme/json.svg?height=16
+
+## Week 13 — 2418497: Order chat PWA caching and offline support
+
+- Tool(s): Claude
+
+- What I asked for (2418497): I asked Claude to  guide me step by step for my order chat part.I asked ai to explain to me why we do this and that to get clear on what im doing according to the guide. I also asked it to check my files after each step and to check the setup pull request before I continued. I did the branch, commit and push by myself.
+
+- What I kept, changed or rejected, and why: I kept Option A from the guide, which is `public/data/order-chat.json` with `StaleWhileRevalidate` and the cache name `order-chat-data`, because the quick replies are fixed text that rarely change. The student and the vendor get different quick replies. I also kept the "Saved copy from your last visit." and "Waiting to send" notes, and sending a message without `await`, so the chat does not get stuck when offline. I rejected the suggestion to merge the queue estimator part by myself, because it is my friend's work and i need him to check first before i merge it.
+
+- One thing the AI got wrong and how I fixed it: Before the setup pull request was merged, Claude told me to create my branch from `pwa-setup`. I did not follow that. I waited until it was merged, then created `pwa-2418497` from the latest `main`. This was better because `pwa-setup` later also had the queue estimator work, which would have been mixed into my pull request.

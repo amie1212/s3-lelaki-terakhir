@@ -5,14 +5,19 @@ import { useEffect, useState } from 'react'
 import { getAverageRating, subscribeToReviews } from './ratings.js'
 
 export function useRatings(vendorId) {
-  const [state, setState] = useState({ vendorId: null, reviews: [], error: null })
+  const [state, setState] = useState({
+    vendorId: null,
+    reviews: [],
+    fromCache: false,
+    error: null,
+  })
 
   useEffect(() => {
     if (!vendorId) return undefined
     const unsubscribe = subscribeToReviews(
       vendorId,
-      (reviews) => setState({ vendorId, reviews, error: null }),
-      (err) => setState({ vendorId, reviews: [], error: err.message }),
+      ({ reviews, fromCache }) => setState({ vendorId, reviews, fromCache, error: null }),
+      (err) => setState({ vendorId, reviews: [], fromCache: false, error: err.message }),
     )
     return unsubscribe
   }, [vendorId])
@@ -24,6 +29,7 @@ export function useRatings(vendorId) {
     reviews,
     average: getAverageRating(reviews),
     count: reviews.length,
+    fromCache: ready ? state.fromCache : false,
     loading: Boolean(vendorId) && !ready,
     error: ready ? state.error : null,
   }

@@ -51,9 +51,19 @@ export default defineConfig({
           // ── Feature: Favourites · owner 2416229 ──
 
           // ── Feature: Ratings and reviews · owner 2417045 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/ratings.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'ratings-data' },
+          },
 
           // ── Feature: Order chat · owner 2418497 ──
-
+          // My quick replies file: show the saved copy at once, update it in the background.
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/order-chat.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'order-chat-data' },
+          },
           // ── App: menu photos (links to other sites) · Setup lead ──
           {
             urlPattern: ({ request }) => request.destination === 'image',

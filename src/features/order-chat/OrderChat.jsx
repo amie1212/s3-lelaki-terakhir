@@ -3,32 +3,30 @@
 import { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useOrderChat } from './useOrderChat.js'
+import { useQuickReplies } from './useQuickReplies.js'
 import { MAX_LENGTH, formatTime, sendMessage } from './orderChat.js'
 
 // The open chat box. It only mounts when open, so it only listens when open.
 function ChatBox({ order, onClose }) {
   const { user } = useAuth()
-  const { messages, error } = useOrderChat(order.id)
+  const { messages, fromCache, error } = useOrderChat(order.id)
   const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState(null)
 
   // Same account as the order's student = student; otherwise the shop.
   const myRole = user.uid === order.studentUid ? 'student' : 'vendor'
+  const quickReplies = useQuickReplies(myRole)
 
-  async function handleSubmit(e) {
+  // No await: offline, it would wait until the phone reconnects. Firestore shows
+  // the message at once from its cache and sends it later.
+  function handleSubmit(e) {
     e.preventDefault()
     if (!text.trim()) return
-    setSending(true)
     setSendError(null)
-    try {
-      await sendMessage(order.id, { text, senderUid: user.uid, senderRole: myRole })
-      setText('')
-    } catch (err) {
-      setSendError(err.message)
-    } finally {
-      setSending(false)
-    }
+    sendMessage(order.id, { text, senderUid: user.uid, senderRole: myRole }).catch((err) =>
+      setSendError(err.message),
+    )
+    setText('')
   }
 
   return (
@@ -42,6 +40,8 @@ function ChatBox({ order, onClose }) {
 
       {error && <p className="muted">Chat unavailable: {error}</p>}
 
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
+
       <ul className="chat-list">
         {messages.length === 0 && <li className="muted">No messages yet.</li>}
         {messages.map((m) => (
@@ -50,9 +50,25 @@ function ChatBox({ order, onClose }) {
               {m.senderRole === 'vendor' ? 'Shop' : 'Student'} · {formatTime(m.createdAt)}
             </span>
             <p>{m.text}</p>
+            {m.pending && <small className="pending-note">Waiting to send</small>}
           </li>
         ))}
       </ul>
+
+      {quickReplies.length > 0 && (
+        <div className="chat-quick">
+          {quickReplies.map((reply) => (
+            <button
+              key={reply}
+              type="button"
+              className="btn btn-small btn-outline"
+              onClick={() => setText(reply)}
+            >
+              {reply}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form className="chat-form" onSubmit={handleSubmit}>
         <input
@@ -62,7 +78,7 @@ function ChatBox({ order, onClose }) {
           placeholder="Type a message"
           aria-label="Message"
         />
-        <button className="btn btn-small" disabled={sending || !text.trim()}>
+        <button className="btn btn-small" disabled={!text.trim()}>
           Send
         </button>
       </form>

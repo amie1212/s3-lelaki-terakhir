@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useMyOrders } from '../../hooks/useMyOrders.js'
 import { useRatings } from './useRatings.js'
+import { useRatingTags } from './useRatingTags.js'
 import {
   MAX_COMMENT,
   createReview,
@@ -14,47 +15,46 @@ import {
 } from './ratings.js'
 import RatingStars from './RatingStars.jsx'
 
-function ReviewForm({ vendorId, user, profile, existing }) {
+function ReviewForm({ vendorId, user, profile, existing, tags, onWriteError }) {
   const [rating, setRating] = useState(existing?.rating ?? 0)
   const [comment, setComment] = useState(existing?.comment ?? '')
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const studentName =
     profile?.name || user.displayName || user.email?.split('@')[0] || 'Student'
 
-  async function handleSubmit(e) {
+  function handleAddTag(tag) {
+    setComment((prev) => {
+      const trimmed = prev.trim()
+      if (trimmed.toLowerCase().includes(tag.toLowerCase())) return prev
+      const next = trimmed ? `${trimmed}, ${tag}` : tag
+      return next.slice(0, MAX_COMMENT)
+    })
+  }
+
+  // Offline writes wait in Firestore's local queue until reconnect, so do not
+  // await: onSnapshot updates the list immediately with a "Waiting to send" note.
+  function handleSubmit(e) {
     e.preventDefault()
-    if (busy) return
     if (rating < 1 || rating > 5) {
       setError('Please select a star rating (1–5) before submitting.')
       return
     }
     setError('')
-    setBusy(true)
-    try {
-      if (existing) {
-        await updateReview(vendorId, user.uid, { studentName, rating, comment })
-      } else {
-        await createReview(vendorId, { studentUid: user.uid, studentName, rating, comment })
-      }
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
+    onWriteError('')
+    const write = existing
+      ? updateReview(vendorId, user.uid, { studentName, rating, comment })
+      : createReview(vendorId, { studentUid: user.uid, studentName, rating, comment })
+    write.catch((err) => onWriteError(err?.message || err?.code || 'Could not save review.'))
   }
 
-  async function handleDelete() {
-    if (busy || !window.confirm('Delete your review for this shop?')) return
+  function handleDelete() {
+    if (!window.confirm('Delete your review for this shop?')) return
     setError('')
-    setBusy(true)
-    try {
-      await deleteReview(vendorId, user.uid)
-    } catch (err) {
-      setError(err.message)
-      setBusy(false)
-    }
+    onWriteError('')
+    deleteReview(vendorId, user.uid).catch((err) =>
+      onWriteError(err?.message || err?.code || 'Could not delete review.'),
+    )
   }
 
   return (
@@ -62,13 +62,26 @@ function ReviewForm({ vendorId, user, profile, existing }) {
       <h3>{existing ? 'Edit your review' : 'Leave a rating'}</h3>
       <RatingStars
         value={rating}
-        disabled={busy}
         onChange={(stars) => {
           setRating(stars)
           setError('')
         }}
       />
       <label htmlFor="review-comment">Review (optional)</label>
+      {tags.length > 0 && (
+        <div className="rating-tags" aria-label="Quick review tags">
+          {tags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className="tag-chip"
+              onClick={() => handleAddTag(tag)}
+            >
+              + {tag}
+            </button>
+          ))}
+        </div>
+      )}
       <textarea
         id="review-comment"
         rows={3}
@@ -76,15 +89,14 @@ function ReviewForm({ vendorId, user, profile, existing }) {
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         placeholder="Share your experience with this shop (optional)…"
-        disabled={busy}
       />
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="review-form-actions">
-        <button type="submit" className="btn btn-small" disabled={busy || rating < 1}>
-          {busy ? 'Saving…' : existing ? 'Update' : 'Submit'}
+        <button type="submit" className="btn btn-small" disabled={rating < 1}>
+          {existing ? 'Update' : 'Submit'}
         </button>
         {existing && (
-          <button type="button" className="link danger" onClick={handleDelete} disabled={busy}>
+          <button type="button" className="link danger" onClick={handleDelete}>
             Delete
           </button>
         )}
@@ -96,7 +108,9 @@ function ReviewForm({ vendorId, user, profile, existing }) {
 function VendorReviews({ vendor }) {
   const { user, profile } = useAuth()
   const { orders } = useMyOrders()
-  const { reviews, average, count, loading, error } = useRatings(vendor.id)
+  const { reviews, average, count, fromCache, loading, error } = useRatings(vendor.id)
+  const tags = useRatingTags()
+  const [writeError, setWriteError] = useState('')
 
   useEffect(() => {
     if (window.location.hash === '#reviews') {
@@ -135,8 +149,24 @@ function VendorReviews({ vendor }) {
         )}
       </div>
 
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
+
+      {writeError && (
+        <p className="field-error" role="alert">
+          {writeError}
+        </p>
+      )}
+
       {canReview ? (
-        <ReviewForm key={formKey} vendorId={vendor.id} user={user} profile={profile} existing={myReview} />
+        <ReviewForm
+          key={formKey}
+          vendorId={vendor.id}
+          user={user}
+          profile={profile}
+          existing={myReview}
+          tags={tags}
+          onWriteError={setWriteError}
+        />
       ) : (
         !isOwner && <p className="muted">Complete an order from this shop to leave a rating.</p>
       )}
@@ -154,6 +184,7 @@ function VendorReviews({ vendor }) {
               </div>
               <RatingStars value={review.rating} />
               {review.comment && <p className="review-comment">{review.comment}</p>}
+              {review.pending && <p className="pending-note">Waiting to send</p>}
             </li>
           ))}
         </ul>
