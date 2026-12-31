@@ -141,7 +141,7 @@ One thing the AI got wrong and how I fixed it: It had left the menu
 subcollection readable by anyone; the status guide flagged it, so I replaced it
 with `approved == true` and explained why in a comment.
 
-## Week 10 — 2416229: favourites feature
+## Week 11 — 2416229: favourites feature
 
 Tool(s): Google gemini
 
@@ -219,6 +219,17 @@ What I asked for: For this update (PWA v1.1), I mostly just followed Part B of t
 What I kept, changed or rejected, and why: I stuck closely to the guide for the main setup (Option A with ![JSON][json] `public/data/ratings.json`, `StaleWhileRevalidate` cached under `ratings-data`, and `includeMetadataChanges: true` in ![JS][js] `ratings.js`). From Antigravity's suggestions, I kept a couple of small things like the `cancelled` flag in ![JS][js] `useRatingTags.js` and keeping `writeError` in `VendorReviews` so a rejected offline write still shows an error after reconnecting. I skipped the extra UI tweaks it suggested because I wanted to keep the code simple and stick to what Part B actually needs.
 
 One thing the AI got wrong and how I fixed it: At first, Gemini missed that my old `?? 0` fallback when sorting reviews by `createdAt` in ![JS][js] `ratings.js` doesn't work well offline. Since a queued review has no server timestamp yet, it would drop to the bottom of the list instead of appearing at the top. After checking how it behaved in `npm run preview`, I changed the fallback to `Date.now()` and made sure the submit handler doesn't `await` the Firestore write, so the queued review appears right away with the `Waiting to send` note.
+
+## Week 13 — 2416229: Favourites PWA caching and offline support
+
+- Tool(s): Google Antigravity
+
+- What I asked for: I asked Antigravity to review Guide pdf files in conjunction with our repository and explain the required actions for Part B of v1.1. I also ask to provide step-by-step instructions for implementing the Favourites caching flow and offline features by following the examples in the guide, so that I could code them and apply the changes as I needed it to be.
+
+- What I kept, changed or rejected, and why: I have followed a guide from Antigravity, and applied Option A (public/data/favourites.json, useFavouritesCategories.js under favourites-data and cache using StaleWhileRevalidate from vite.config.js) and included the { includeMetadataChanges: true } in favourites.js for fromCache and pending. I did ensure Firestore writes were non blocking so that toggles can work quickly offline with useOnlineStatus() to disable Reorder while offline but allow Reorder when users have access to menus. I did check out cache for favorites-data, waiting to send and others in npm run preview. I took Figure B1.4 screenshot.
+
+- One thing the AI got wrong and how I fixed it: The step-by-step guide omitted a step of reinstalling dependencies once pwa-setup was integrated. Which means that the first attempt to run npm run build wouldn't work due to vite-plugin-pwa being missing from local node_modules. To fix it I ran npm install and restored package-lock.json in order to keep the Pull Request tidy. Another thing worth noting is how the guide's example had ?? 0 as the default value for savedAt sorting when implementing the favourites.js file, whereas I made it so that newly saved favourites would appear as a result of being sorted by Date.now(), which means that the offline favourites will appear first in the list, instead of having to wait for an actual timestamp from the server.
+
 
 [css]: https://cdn.simpleicons.org/css?size=16
 [react]: https://cdn.simpleicons.org/react?size=16
