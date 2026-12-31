@@ -222,7 +222,8 @@ a.card:hover { border-color: var(--green-light); }
 .chat-who { font-size: 0.75rem; color: var(--muted); }
 .chat-form { display: flex; gap: 0.5rem; }
 .chat-form input { flex: 1; }
-
+.chat-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.chat-msg .pending-note { display: inline-block; }
 /* Feature: ratings · 2417045 */
 .vendor-card { position: relative; padding-top: 2.2rem; }
 .rating-badge {

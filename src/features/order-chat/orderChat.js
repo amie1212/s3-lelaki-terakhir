@@ -18,11 +18,22 @@ function messagesCol(orderId) {
 }
 
 // Live list of one order's messages, oldest first. Returns unsubscribe.
+// includeMetadataChanges: run again when a queued message reaches the server.
+// pending = still waiting on this phone; fromCache = saved copy, not the server.
 export function subscribeToMessages(orderId, onData, onError) {
   const q = query(messagesCol(orderId), orderBy('createdAt'))
   return onSnapshot(
     q,
-    (snapshot) => onData(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    { includeMetadataChanges: true },
+    (snapshot) =>
+      onData(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          pending: d.metadata.hasPendingWrites,
+        })),
+        snapshot.metadata.fromCache,
+      ),
     onError,
   )
 }

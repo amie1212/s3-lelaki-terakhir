@@ -225,3 +225,13 @@ One thing the AI got wrong and how I fixed it: At first, Gemini missed that my o
 [js]: https://cdn.simpleicons.org/javascript?size=16
 [pdf]: https://api.iconify.design/material-icon-theme/pdf.svg?height=16
 [json]: https://api.iconify.design/material-icon-theme/json.svg?height=16
+
+## Week 13 — 2418497: Order chat PWA caching and offline support
+
+- Tool(s): Claude
+
+- What I asked for (2418497): I asked Claude to  guide me step by step for my order chat part.I asked ai to explain to me why we do this and that to get clear on what im doing according to the guide. I also asked it to check my files after each step and to check the setup pull request before I continued. I did the branch, commit and push by myself.
+
+- What I kept, changed or rejected, and why: I kept Option A from the guide, which is `public/data/order-chat.json` with `StaleWhileRevalidate` and the cache name `order-chat-data`, because the quick replies are fixed text that rarely change. The student and the vendor get different quick replies. I also kept the "Saved copy from your last visit." and "Waiting to send" notes, and sending a message without `await`, so the chat does not get stuck when offline. I rejected the suggestion to merge the queue estimator part by myself, because it is my friend's work and i need him to check first before i merge it.
+
+- One thing the AI got wrong and how I fixed it: Before the setup pull request was merged, Claude told me to create my branch from `pwa-setup`. I did not follow that. I waited until it was merged, then created `pwa-2418497` from the latest `main`. This was better because `pwa-setup` later also had the queue estimator work, which would have been mixed into my pull request.
