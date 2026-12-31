@@ -6,14 +6,16 @@ import { subscribeToMessages } from './orderChat.js'
 // Listens to one order's chat while the component is on screen.
 export function useOrderChat(orderId) {
   const [messages, setMessages] = useState([])
+  const [fromCache, setFromCache] = useState(false)
   const [error, setError] = useState(null)
 
   useEffect(() => {
     if (!orderId) return undefined
     const unsubscribe = subscribeToMessages(
       orderId,
-      (list) => {
+      (list, isFromCache) => {
         setMessages(list)
+        setFromCache(isFromCache)
         setError(null)
       },
       (err) => setError(err.message),
@@ -21,5 +23,5 @@ export function useOrderChat(orderId) {
     return unsubscribe // stop listening when the chat closes
   }, [orderId])
 
-  return { messages, error }
+  return { messages, fromCache, error }
 }

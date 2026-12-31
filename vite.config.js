@@ -58,7 +58,12 @@ export default defineConfig({
           },
 
           // ── Feature: Order chat · owner 2418497 ──
-
+          // My quick replies file: show the saved copy at once, update it in the background.
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/order-chat.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'order-chat-data' },
+          },
           // ── App: menu photos (links to other sites) · Setup lead ──
           {
             urlPattern: ({ request }) => request.destination === 'image',

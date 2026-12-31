@@ -71,6 +71,8 @@ Section 3 · **s3-lelaki-terakhir**
 | Ratings screen | Firestore cache | Saved copy, reviews queued | 2417045 |
 | Favourites categories | favourites-data | StaleWhileRevalidate | 2416229 |
 | Favourites screen | Firestore cache | Saved copy, saves/removals queued, reorder needs network | 2416229 |
+| Order chat quick replies (`/data/order-chat.json`) | order-chat-data | StaleWhileRevalidate | 2418497 |
+| Order chat screen | Firestore cache | Saved messages shown, new messages queued (`Waiting to send`) | 2418497 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## The five shops
