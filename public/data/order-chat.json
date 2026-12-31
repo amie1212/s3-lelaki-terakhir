@@ -1,0 +1,12 @@
+{
+  "student": [
+    "Is my order ready?",
+    "I will be 10 minutes late.",
+    "I am here to collect my order."
+  ],
+  "vendor": [
+    "Your order is ready for pickup.",
+    "Your order needs 10 more minutes.",
+    "Please come to the counter."
+  ]
+}
