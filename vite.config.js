@@ -44,6 +44,11 @@ export default defineConfig({
           // ── Feature: Promotions · owner 2412833 ──
 
           // ── Feature: Favourites · owner 2416229 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/favourites.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'favourites-data' },
+          },
 
           // ── Feature: Ratings and reviews · owner 2417045 ──
           {

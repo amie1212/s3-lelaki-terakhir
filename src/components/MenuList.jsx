@@ -9,13 +9,9 @@ function MenuList({ items, onAdd, shopClosed = false }) {
   const [favError, setFavError] = useState(null)
   const handleAdd = onAdd || addToCart
 
-  async function handleToggleFavourite(item) {
+  function handleToggleFavourite(item) {
     setFavError(null)
-    try {
-      await toggleFavourite(item)
-    } catch (err) {
-      setFavError(err.message)
-    }
+    toggleFavourite(item, (err) => setFavError(err.message))
   }
 
   if (!items || items.length === 0) {

@@ -17,16 +17,23 @@ function favouritesCol(uid) {
 }
 
 // Listen to the signed-in user's saved items in real time.
+// includeMetadataChanges: run again when a queued offline write reaches the server.
 export function subscribeToFavourites(uid, onData, onError) {
   return onSnapshot(
     favouritesCol(uid),
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+      const items = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        pending: d.metadata.hasPendingWrites,
+      }))
       items.sort(
         (a, b) =>
-          (b.savedAt?.toMillis?.() ?? 0) - (a.savedAt?.toMillis?.() ?? 0),
+          (b.savedAt?.toMillis?.() ?? Date.now()) -
+          (a.savedAt?.toMillis?.() ?? Date.now()),
       )
-      onData(items)
+      onData({ items, fromCache: snapshot.metadata.fromCache })
     },
     onError,
   )
