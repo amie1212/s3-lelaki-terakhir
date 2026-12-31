@@ -46,6 +46,11 @@ export default defineConfig({
           // ── Feature: Favourites · owner 2416229 ──
 
           // ── Feature: Ratings and reviews · owner 2417045 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/ratings.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'ratings-data' },
+          },
 
           // ── Feature: Order chat · owner 2418497 ──
 

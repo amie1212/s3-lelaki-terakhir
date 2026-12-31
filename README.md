@@ -67,6 +67,8 @@ Section 3 · **s3-lelaki-terakhir**
 | /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead (2417175) |
 | Menu photos | menu-images | CacheFirst | Setup lead (2417175) |
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2417175) |
+| Ratings tags | ratings-data | StaleWhileRevalidate | 2417045 |
+| Ratings screen | Firestore cache | Saved copy, reviews queued | 2417045 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## The five shops

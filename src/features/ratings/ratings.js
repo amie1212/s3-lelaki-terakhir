@@ -25,16 +25,25 @@ function reviewDoc(vendorId, uid) {
 export function subscribeToReviews(vendorId, onData, onError) {
   return onSnapshot(
     reviewsCol(vendorId),
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const list = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      list.sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0))
-      onData(list)
+      const list = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        pending: d.metadata.hasPendingWrites,
+      }))
+      list.sort(
+        (a, b) =>
+          (b.createdAt?.toMillis?.() ?? Date.now()) -
+          (a.createdAt?.toMillis?.() ?? Date.now()),
+      )
+      onData({ reviews: list, fromCache: snapshot.metadata.fromCache })
     },
     onError,
   )
 }
 
-export function createReview(vendorId, { studentUid, studentName, rating, comment = '' }) {
+export async function createReview(vendorId, { studentUid, studentName, rating, comment = '' }) {
   const stars = Number(rating)
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
     throw new Error('Please choose a star rating from 1 to 5.')
@@ -49,7 +58,7 @@ export function createReview(vendorId, { studentUid, studentName, rating, commen
   })
 }
 
-export function updateReview(vendorId, studentUid, { studentName, rating, comment = '' }) {
+export async function updateReview(vendorId, studentUid, { studentName, rating, comment = '' }) {
   const stars = Number(rating)
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
     throw new Error('Please choose a star rating from 1 to 5.')
