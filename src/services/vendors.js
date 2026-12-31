@@ -15,7 +15,13 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
 
-const list = (snapshot) => snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
+const list = (snapshot) =>
+  snapshot.docs.map((d) => ({
+    id: d.id,
+    ...d.data(),
+    fromCache: snapshot.metadata.fromCache,
+    pending: d.metadata.hasPendingWrites,
+  }))
 
 // Queue data lives on the shop document; the feature code is in
 // src/features/queue/. These two writers are the only way it changes.
@@ -30,13 +36,24 @@ export const setQueueOpen = (vendorId, queueOpen) =>
 // Students only see approved stalls (and the rules only allow that query).
 export function subscribeToVendors(onData, onError) {
   const q = query(collection(db, 'vendors'), where('approved', '==', true))
-  return onSnapshot(q, (s) => onData(list(s)), onError)
+  return onSnapshot(q, { includeMetadataChanges: true }, (s) => onData(list(s)), onError)
 }
 
 export function subscribeToVendor(vendorId, onData, onError) {
   return onSnapshot(
     doc(db, 'vendors', vendorId),
-    (snap) => onData(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+    { includeMetadataChanges: true },
+    (snap) =>
+      onData(
+        snap.exists()
+          ? {
+              id: snap.id,
+              ...snap.data(),
+              fromCache: snap.metadata.fromCache,
+              pending: snap.metadata.hasPendingWrites,
+            }
+          : null,
+      ),
     onError,
   )
 }
@@ -45,14 +62,24 @@ export function subscribeToVendor(vendorId, onData, onError) {
 export function subscribeToMenu(vendorId, onData, onError) {
   return onSnapshot(
     collection(db, 'vendors', vendorId, 'menu'),
-    (snapshot) => onData(snapshot.docs.map((d) => ({ id: d.id, vendorId, ...d.data() }))),
+    { includeMetadataChanges: true },
+    (snapshot) =>
+      onData(
+        snapshot.docs.map((d) => ({
+          id: d.id,
+          vendorId,
+          ...d.data(),
+          fromCache: snapshot.metadata.fromCache,
+          pending: d.metadata.hasPendingWrites,
+        })),
+      ),
     onError,
   )
 }
 
 export function subscribeToMyVendor(uid, onData, onError) {
   const q = query(collection(db, 'vendors'), where('ownerUid', '==', uid))
-  return onSnapshot(q, (s) => onData(list(s)[0] ?? null), onError)
+  return onSnapshot(q, { includeMetadataChanges: true }, (s) => onData(list(s)[0] ?? null), onError)
 }
 
 export function subscribeToPendingVendors(onData, onError) {

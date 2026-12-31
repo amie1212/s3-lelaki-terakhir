@@ -210,6 +210,28 @@ When i tried run the project, it shows error. So i asked for possible ways to fi
 
 - One thing the AI got wrong and how I fixed it: When the Rules Playground denied my rule, the AI first guessed that i had type the error ID or path location. I deleted the duplicate lines and check that my block was the only thing added. After that, the Playground allowed the order's student and denied a random UID.
 
+## Week 12 — 2417175: v1.1 PWA setup and queue estimator offline caching
+
+Tool(s): OpenBot (Samad planner and Samsuri coding agent)
+
+What I asked for (2417175): Plan the v1.1 PWA foundation (`pwa-setup`) and the
+Queue estimator offline caching route (`pwa-2417175`), including Workbox runtime
+caching for `/data/queue.json`, Firestore persistent cache, offline banners,
+non-blocking offline writes, and README offline documentation.
+
+What I kept, changed or rejected, and why: Kept two separate stacked branches
+(`pwa-setup` targeting `main` with all 5 member comment slots in
+`vite.config.js`, and `pwa-2417175` targeting `pwa-setup`) so Part A and Part B
+review cleanly. Chose Option A (`StaleWhileRevalidate`, `cacheName: 'queue-data'`)
+for fixed wait-time tips in `public/data/queue.json`. Kept Firestore writes
+non-awaiting when offline so `CartPage` and `QueueSettings` never hang.
+
+One thing the AI got wrong and how I fixed it: The course starter
+`setup-lead/vite.config.js` only included 4 member comment slots instead of 5
+for our 5-person group, and `CartPage` / `QueueSettings` awaited Firestore
+writes which would stall offline; the plan added the 5th slot, skipped live
+`getDoc` checks offline in `placeOrders`, and removed `await` on offline writes.
+
 ## Week 13 - 2417045: Ratings PWA caching and offline support
 
 Tool(s): Google Antigravity

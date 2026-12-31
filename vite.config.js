@@ -40,6 +40,11 @@ export default defineConfig({
         // The FIRST route that matches wins, so member routes come first.
         runtimeCaching: [
           // ── Feature: Queue estimator · owner 2417175 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/queue.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'queue-data' },
+          },
 
           // ── Feature: Promotions · owner 2412833 ──
 

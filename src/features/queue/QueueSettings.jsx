@@ -1,6 +1,7 @@
 // Feature: queue estimator · 2417175
 // Owner: 2417175
 import { useEffect, useState } from 'react'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus.js'
 import { useSubscription } from '../../hooks/useSubscription.js'
 import { subscribeToVendorOrders } from '../../services/orders.js'
 import { setPrepMinutes, setQueueOpen } from '../../services/vendors.js'
@@ -9,6 +10,7 @@ import { DEFAULT_PREP_MINUTES, MAX_PREP_MINUTES, estimateWait } from './queue.js
 // The vendor side of the feature: set the cooking time, and keep the public
 // queue count in step with the orders this shop can see.
 function QueueSettings({ vendor }) {
+  const online = useOnlineStatus()
   const { data: orders, loading: ordersLoading, error: ordersError } = useSubscription(
     subscribeToVendorOrders,
     [vendor.ownerUid],
@@ -33,7 +35,7 @@ function QueueSettings({ vendor }) {
     return () => clearTimeout(timer)
   }, [queueCount, ordersError, ordersLoading, vendor.id, vendor.queueOpen])
 
-  async function handleSave(event) {
+  function handleSave(event) {
     event.preventDefault()
     const value = Number(minutes)
     if (!Number.isInteger(value) || value < 1 || value > MAX_PREP_MINUTES) {
@@ -41,13 +43,12 @@ function QueueSettings({ vendor }) {
       return
     }
     setError('')
-    setMessage('')
-    try {
-      await setPrepMinutes(vendor.id, value)
-      setMessage('Saved. Students see the new estimate immediately.')
-    } catch (err) {
-      setError(err.message)
-    }
+    setPrepMinutes(vendor.id, value).catch((err) => setError(err.code || err.message))
+    setMessage(
+      online
+        ? 'Saved. Students see the new estimate immediately.'
+        : 'Saved on this device. Will sync when back online.',
+    )
   }
 
   const preview = ordersLoading ? null : estimateWait(minutes, activeOrders.length)
@@ -59,6 +60,13 @@ function QueueSettings({ vendor }) {
         How long does one order take you? Students see the wait as this time ×
         the orders you have not finished.
       </p>
+
+      {vendor.fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
+      {vendor.pending && (
+        <p className="pending-note" role="status">
+          Waiting to send
+        </p>
+      )}
 
       <div className="queue-settings-row">
         <label htmlFor="prep-minutes">Minutes per order</label>
@@ -97,6 +105,7 @@ function QueueSettings({ vendor }) {
               <span className="cart-name">{order.studentName}</span>
               <span className="tag">{order.status}</span>
               <span className="muted">pickup {order.pickupTime}</span>
+              {order.pending && <small className="pending-note">Waiting to send</small>}
             </li>
           ))}
         </ul>
