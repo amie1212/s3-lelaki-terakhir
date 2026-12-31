@@ -69,7 +69,6 @@ Section 3 · **s3-lelaki-terakhir**
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead (2417175) |
 | Ratings tags | ratings-data | StaleWhileRevalidate | 2417045 |
 | Ratings screen | Firestore cache | Saved copy, reviews queued | 2417045 |
-
 | Order chat quick replies (`/data/order-chat.json`) | order-chat-data | StaleWhileRevalidate | 2418497 |
 | Order chat screen | Firestore cache | Saved messages shown, new messages queued (`Waiting to send`) | 2418497 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
