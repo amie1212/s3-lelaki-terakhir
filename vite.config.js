@@ -47,6 +47,11 @@ export default defineConfig({
           },
 
           // ── Feature: Promotions · owner 2412833 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/promos.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'promos-data' },
+          },
 
           // ── Feature: Favourites · owner 2416229 ──
           {

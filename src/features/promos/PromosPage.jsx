@@ -4,11 +4,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
 import { usePromos } from './usePromos.js'
+import { usePromoTips } from './usePromoTips.js'
 import PromoList from './PromoList.jsx'
 
 function PromosPage() {
   const { role } = useAuth()
-  const { promos, loading, error } = usePromos()
+  const { promos, fromCache, loading, error } = usePromos()
+  const tips = usePromoTips()
   const [selected, setSelected] = useState(null)
   const activeSelected = selected ? (promos.find((p) => p.id === selected.id) ?? null) : null
 
@@ -27,6 +29,8 @@ function PromosPage() {
           </Link>
         )}
       </div>
+
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
 
       {activeSelected && (
         <div className="card" style={{ marginBottom: '1rem' }}>
@@ -50,6 +54,17 @@ function PromosPage() {
           selectedId={activeSelected?.id}
           selectedCode={activeSelected?.code}
         />
+      )}
+
+      {tips.length > 0 && (
+        <div className="card" style={{ marginTop: '1rem' }}>
+          <h3>Promo tips</h3>
+          <ul className="muted" style={{ paddingLeft: '1.25rem', margin: '0.5rem 0 0' }}>
+            {tips.map((tip) => (
+              <li key={tip}>{tip}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )

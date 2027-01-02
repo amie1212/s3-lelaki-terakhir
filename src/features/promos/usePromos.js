@@ -3,22 +3,23 @@
 import { useEffect, useState } from 'react'
 import { subscribeToPromos } from './promos.js'
 
-// Live subscription to promos with automatic unsubscribe when vendorId changes or unmounts.
+// Live subscription to promos with automatic unsubscribe and offline cache metadata.
 export function usePromos(vendorId = null) {
   const key = vendorId ?? 'all'
-  const [state, setState] = useState({ key: null, promos: [], error: null })
+  const [state, setState] = useState({ key: null, promos: [], fromCache: false, error: null })
 
   useEffect(() => {
     const unsubscribe = subscribeToPromos(
       vendorId,
-      (promos) => setState({ key, promos, error: null }),
-      (err) => setState({ key, promos: [], error: err.message }),
+      ({ promos, fromCache }) => setState({ key, promos, fromCache, error: null }),
+      (err) => setState({ key, promos: [], fromCache: false, error: err.message }),
     )
     return unsubscribe
   }, [vendorId, key])
 
   return {
     promos: state.key === key ? state.promos : [],
+    fromCache: state.key === key ? state.fromCache : false,
     loading: state.key !== key,
     error: state.key === key ? state.error : null,
   }

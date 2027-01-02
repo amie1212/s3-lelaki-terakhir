@@ -16,7 +16,7 @@ import { db } from '../../firebase.js'
 const promosRef = collection(db, 'promos')
 
 // Live subscription to promos.
-// If vendorId is given, listen only to that shop's promos; otherwise listen to active promos.
+// includeMetadataChanges: run again when a queued offline write reaches the server.
 export function subscribeToPromos(vendorId, onData, onError) {
   const q = vendorId
     ? query(promosRef, where('vendorId', '==', vendorId))
@@ -24,9 +24,14 @@ export function subscribeToPromos(vendorId, onData, onError) {
 
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      const promos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
-      onData(promos)
+      const promos = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+        pending: d.metadata.hasPendingWrites,
+      }))
+      onData({ promos, fromCache: snapshot.metadata.fromCache })
     },
     onError,
   )
