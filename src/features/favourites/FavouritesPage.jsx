@@ -4,13 +4,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../../hooks/useCart.js'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus.js'
 import { useVendors } from '../../hooks/useVendors.js'
 import { ErrorMessage, Loading } from '../../components/Status.jsx'
 import { getLiveMenuItem, toCartItem } from './favourites.js'
 import { useFavourites } from './useFavourites.js'
+import { useFavouritesCategories } from './useFavouritesCategories.js'
 
 function FavouritesPage() {
-  const { favourites, remove, loading, error } = useFavourites()
+  const { favourites, fromCache, remove, loading, error } = useFavourites()
+  const categories = useFavouritesCategories()
+  const online = useOnlineStatus()
   const {
     vendors,
     loading: vendorsLoading,
@@ -18,6 +22,7 @@ function FavouritesPage() {
     reload: reloadVendors,
   } = useVendors()
   const { addToCart, count } = useCart()
+  const [selectedCategory, setSelectedCategory] = useState('All')
   const [addedId, setAddedId] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState(null)
@@ -26,9 +31,13 @@ function FavouritesPage() {
   if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
 
   const vendorById = new Map(vendors.map((v) => [v.id, v]))
+  const visibleFavourites =
+    selectedCategory === 'All'
+      ? favourites
+      : favourites.filter((fav) => fav.category === selectedCategory)
 
   async function handleReorder(fav) {
-    if (busyId) return
+    if (busyId || !online) return
     setActionError(null)
     const liveVendor = vendorById.get(fav.vendorId)
     if (!liveVendor) {
@@ -61,13 +70,9 @@ function FavouritesPage() {
     }
   }
 
-  async function handleRemove(itemId) {
+  function handleRemove(itemId) {
     setActionError(null)
-    try {
-      await remove(itemId)
-    } catch (err) {
-      setActionError(err.message)
-    }
+    remove(itemId, (err) => setActionError(`Not removed: ${err.code || err.message}`))
   }
 
   return (
@@ -82,6 +87,31 @@ function FavouritesPage() {
           </Link>
         )}
       </div>
+
+      {fromCache && (
+        <p className="cache-note">Saved copy from your last visit.</p>
+      )}
+      {!online && (
+        <p className="muted fav-offline-note">
+          Reordering checks the live menu and needs a connection.
+        </p>
+      )}
+
+      {categories.length > 0 && (
+        <div className="fav-categories" role="group" aria-label="Filter favourites by category">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={selectedCategory === cat ? 'fav-chip active' : 'fav-chip'}
+              aria-pressed={selectedCategory === cat}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
 
       {vendorsError && (
         <ErrorMessage
@@ -101,15 +131,29 @@ function FavouritesPage() {
             <Link to="/">Browse campus shops →</Link>
           </p>
         </div>
+      ) : visibleFavourites.length === 0 ? (
+        <div className="card" style={{ marginTop: '1rem' }}>
+          <p className="muted">
+            No saved favourites in <strong>{selectedCategory}</strong> yet.
+          </p>
+          <button
+            type="button"
+            className="btn btn-small btn-outline"
+            onClick={() => setSelectedCategory('All')}
+          >
+            Show all favourites
+          </button>
+        </div>
       ) : (
         <div className="grid" style={{ marginTop: '1rem' }}>
-          {favourites.map((fav) => {
+          {visibleFavourites.map((fav) => {
             const liveVendor = vendorById.get(fav.vendorId)
             const shopGone =
               !vendorsLoading && !vendorsError && !liveVendor
             const shopClosed =
               !vendorsLoading && !vendorsError && liveVendor?.isOpen === false
             const reorderDisabled =
+              !online ||
               vendorsLoading ||
               Boolean(vendorsError) ||
               Boolean(busyId) ||
@@ -136,19 +180,22 @@ function FavouritesPage() {
                 )}
                 {fav.description && <p className="muted">{fav.description}</p>}
                 <p className="price">RM {Number(fav.price).toFixed(2)}</p>
+                {fav.pending && <small className="pending-note">Waiting to send</small>}
                 <button
                   type="button"
                   className="btn"
                   disabled={reorderDisabled}
                   onClick={() => handleReorder(fav)}
                 >
-                  {busyId === fav.id
-                    ? 'Checking…'
-                    : addedId === fav.id
-                      ? 'Added to cart ✓'
-                      : vendorsLoading
-                        ? 'Checking shop…'
-                        : 'Reorder'}
+                  {!online
+                    ? 'Reconnect to reorder'
+                    : busyId === fav.id
+                      ? 'Checking…'
+                      : addedId === fav.id
+                        ? 'Added to cart ✓'
+                        : vendorsLoading
+                          ? 'Checking shop…'
+                          : 'Reorder'}
                 </button>
                 {shopGone && (
                   <p className="field-error" role="alert">

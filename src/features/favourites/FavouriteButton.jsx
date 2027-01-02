@@ -1,27 +1,14 @@
 // Feature: favourites · 2416229
 // Owner: 2416229
-import { useState } from 'react'
 
 // Heart button rendered on each menu item card for signed-in users.
+// Fires the Firestore write without awaiting so offline toggles update at once.
 function FavouriteButton({ saved, onToggle, itemName }) {
-  const [busy, setBusy] = useState(false)
-
-  async function handleClick() {
-    if (busy) return
-    setBusy(true)
-    try {
-      await onToggle()
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
     <button
       type="button"
       className={saved ? 'fav-btn saved' : 'fav-btn'}
-      onClick={handleClick}
-      disabled={busy}
+      onClick={onToggle}
       aria-pressed={saved}
       aria-label={saved ? `Remove ${itemName} from favourites` : `Save ${itemName} to favourites`}
       title={saved ? 'Remove from favourites' : 'Save to favourites'}

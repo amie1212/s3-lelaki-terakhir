@@ -211,6 +211,22 @@ a.card:hover { border-color: var(--green-light); }
 .fav-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .fav-card { display: flex; flex-direction: column; }
 .fav-card .btn { margin-top: auto; }
+.fav-card .pending-note { display: inline-block; margin-bottom: 0.5rem; align-self: flex-start; }
+.fav-offline-note { margin: 0.25rem 0 0.5rem; }
+.fav-categories { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0; }
+.fav-chip {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid #c5cbd3;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fav-chip:hover { border-color: var(--green); color: var(--green); }
+.fav-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
 
 /* 2418497: order chat */
 .chat { margin-top: 0.6rem; border-top: 1px solid #e3e7ec; padding-top: 0.6rem; }

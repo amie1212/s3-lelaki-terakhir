@@ -12,21 +12,28 @@ import {
 export function useFavourites() {
   const { user } = useAuth()
   const uid = user?.uid ?? null
-  const [state, setState] = useState({ uid: null, items: [], error: null })
+  const [state, setState] = useState({
+    uid: null,
+    items: [],
+    fromCache: false,
+    error: null,
+  })
 
   useEffect(() => {
     if (!uid) return undefined
     const unsubscribe = subscribeToFavourites(
       uid,
-      (items) => setState({ uid, items, error: null }),
-      (err) => setState({ uid, items: [], error: err.message }),
+      ({ items, fromCache }) => setState({ uid, items, fromCache, error: null }),
+      (err) => setState({ uid, items: [], fromCache: false, error: err.message }),
     )
     return unsubscribe
   }, [uid])
 
-  const favourites = uid && state.uid === uid ? state.items : []
-  const loading = Boolean(uid) && state.uid !== uid
-  const error = uid && state.uid === uid ? state.error : null
+  const ready = Boolean(uid) && state.uid === uid
+  const favourites = ready ? state.items : []
+  const fromCache = ready ? state.fromCache : false
+  const loading = Boolean(uid) && !ready
+  const error = ready ? state.error : null
 
   const favouriteIds = new Set(favourites.map((item) => item.id))
 
@@ -34,22 +41,24 @@ export function useFavourites() {
     return favouriteIds.has(itemId)
   }
 
-  async function toggleFavourite(item) {
+  // Offline, awaiting setDoc/deleteDoc waits until the phone reconnects.
+  // Fire without await so the local cache updates the UI at once.
+  function toggleFavourite(item, onError) {
     if (!uid || !item?.id) return
-    if (favouriteIds.has(item.id)) {
-      await removeFavourite(uid, item.id)
-    } else {
-      await saveFavourite(uid, item)
-    }
+    const write = favouriteIds.has(item.id)
+      ? removeFavourite(uid, item.id)
+      : saveFavourite(uid, item)
+    write.catch((err) => onError?.(err))
   }
 
-  async function remove(itemId) {
+  function remove(itemId, onError) {
     if (!uid) return
-    await removeFavourite(uid, itemId)
+    removeFavourite(uid, itemId).catch((err) => onError?.(err))
   }
 
   return {
     favourites,
+    fromCache,
     isFavourite,
     toggleFavourite,
     remove,
