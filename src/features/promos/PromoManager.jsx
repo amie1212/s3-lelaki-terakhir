@@ -1,19 +1,20 @@
 // Feature: Promotions
 // Owner: 2412833
 import { useState } from 'react'
+import { useOnlineStatus } from '../../hooks/useOnlineStatus.js'
 import { usePromos } from './usePromos.js'
 import { createPromo, deletePromo, setPromoActive } from './promos.js'
 
 function PromoManager({ vendor, ownerUid }) {
-  const { promos, loading, error: loadError } = usePromos(vendor.id)
+  const online = useOnlineStatus()
+  const { promos, fromCache, loading, error: loadError } = usePromos(vendor.id)
   const [code, setCode] = useState('')
   const [discountPercent, setDiscountPercent] = useState('10')
+  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
 
-  async function handleCreate(e) {
+  function handleCreate(e) {
     e.preventDefault()
-    if (busy) return
     const cleanCode = code.trim().toUpperCase()
     const percent = Number(discountPercent)
 
@@ -28,45 +29,40 @@ function PromoManager({ vendor, ownerUid }) {
     }
 
     setError('')
-    setBusy(true)
-    try {
-      await createPromo({
-        vendorId: vendor.id,
-        vendorName: vendor.name,
-        vendorOwnerUid: ownerUid,
-        code: cleanCode,
-        discountPercent: percent,
-      })
-      setCode('')
-      setDiscountPercent('10')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
+    // Fire without await so offline writes update the local cache immediately.
+    createPromo({
+      vendorId: vendor.id,
+      vendorName: vendor.name,
+      vendorOwnerUid: ownerUid,
+      code: cleanCode,
+      discountPercent: percent,
+    }).catch((err) => setError(err.code || err.message))
+
+    setCode('')
+    setDiscountPercent('10')
+    setMessage(
+      online
+        ? 'Promo added.'
+        : 'Saved on this device. Will sync when back online.',
+    )
   }
 
-  async function handleToggleActive(promoId, active) {
+  function handleToggleActive(promoId, active) {
     setError('')
-    try {
-      await setPromoActive(promoId, active)
-    } catch (err) {
-      setError(err.message)
-    }
+    setMessage(online ? '' : 'Change saved on this device. Will sync when back online.')
+    setPromoActive(promoId, active).catch((err) => setError(err.code || err.message))
   }
 
-  async function handleDelete(promoId) {
+  function handleDelete(promoId) {
     setError('')
-    try {
-      await deletePromo(promoId)
-    } catch (err) {
-      setError(err.message)
-    }
+    setMessage(online ? '' : 'Delete queued. Will sync when back online.')
+    deletePromo(promoId).catch((err) => setError(err.code || err.message))
   }
 
   return (
     <section>
       <h3 className="section-title">Promotions</h3>
+      {fromCache && <p className="cache-note">Saved copy from your last visit.</p>}
       <div className="dash-grid">
         <div className="card">
           {loading && <p className="muted">Loading promos…</p>}
@@ -81,6 +77,7 @@ function PromoManager({ vendor, ownerUid }) {
                   <div>
                     <p className="cart-name">{promo.code}</p>
                     <p className="muted">{promo.discountPercent}% off</p>
+                    {promo.pending && <small className="pending-note">Waiting to send</small>}
                   </div>
                   <label>
                     <input
@@ -110,7 +107,10 @@ function PromoManager({ vendor, ownerUid }) {
           <input
             id="promo-code"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => {
+              setCode(e.target.value)
+              setMessage('')
+            }}
             placeholder="e.g. MCD10"
           />
 
@@ -122,16 +122,20 @@ function PromoManager({ vendor, ownerUid }) {
             max="50"
             step="1"
             value={discountPercent}
-            onChange={(e) => setDiscountPercent(e.target.value)}
+            onChange={(e) => {
+              setDiscountPercent(e.target.value)
+              setMessage('')
+            }}
           />
 
+          {message && <p className="queue-ok">{message}</p>}
           {error && (
             <p className="field-error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" className="btn" disabled={busy}>
-            {busy ? 'Adding…' : 'Add promo'}
+          <button type="submit" className="btn">
+            Add promo
           </button>
         </form>
       </div>
